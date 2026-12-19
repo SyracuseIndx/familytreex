@@ -56,6 +56,11 @@ ALL THE FEATURES
      shows where you are and lets you jump to another part of a big tree.
   "Show" menu: Everyone, Living only, Deceased only, Blood relatives, or the
      line of one parent.
+  "View" menu: "Ancestor chart" (default) puts the selected person at the bottom
+     with parents, grandparents and great-grandparents branching upward, like a
+     classic family-tree form. Dashed "Add father / Add mother" boxes show who is
+     missing: tap one to add them. "Full family" shows siblings, cousins and
+     in-laws in rows by generation.
   "Home": returns to you. Open your profile and tap "This is me" once.
   Life events and Photos (in a profile): add marriage, school, moves, and up to
      6 extra photos. Tap a photo to enlarge it or use it as the profile photo.
@@ -151,6 +156,11 @@ TODAS AS FUNÇÕES
      grande.
   Menu "Mostrar": Todos, Só vivos, Só falecidos, Parentes consanguíneos, ou a
      linha de um dos pais.
+  Menu "Vista": "Árvore de antepassados" (predefinida) coloca a pessoa selecionada
+     em baixo, com pais, avós e bisavós a ramificar para cima, como num
+     formulário clássico de árvore genealógica. As caixas tracejadas "Adicionar
+     pai / mãe" mostram quem falta: toque numa para acrescentar. "Família
+     completa" mostra irmãos, primos e afins em linhas por geração.
   "Início": volta a si. Abra o seu perfil e toque uma vez em "Sou eu".
   Acontecimentos e Fotografias (num perfil): acrescente casamento, escola,
      mudanças e até 6 fotografias extra. Toque numa fotografia para a ampliar

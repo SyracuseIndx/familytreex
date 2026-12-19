@@ -58,7 +58,9 @@ dialog h3{margin:0 0 6px}label{display:block;margin:10px 0 3px;font-size:.8rem;c
 @media(max-width:700px){#panel{position:fixed;left:0;right:0;bottom:0;width:auto;max-height:62%;border:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -6px 24px #0003;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30}}
 .card .tg{margin-top:4px;font-size:.72rem;color:var(--acc);border:1px solid var(--line);border-radius:10px;padding:0 8px}.bar .fit{width:auto;padding:0 8px}#res{overflow:auto;max-height:50vh}
 .card .rl{color:var(--acc);font-size:.7rem}
-.row{display:block;height:150px;margin:0}.card{position:absolute;top:0}
+.row{display:block;height:150px;margin:0}.anc [data-tg]{display:none}
+.card.ph{height:64px;border-style:dashed;background:transparent;color:var(--mut);justify-content:center;top:30px}.card.ph:hover{border-color:var(--acc);color:var(--acc)}.card.ph .plus{font-size:1.2rem;line-height:1}
+#lines .ph{stroke-dasharray:5 4;opacity:.55}.card{position:absolute;top:0}
 
 .sm{padding:4px 10px;font-size:.82rem}
 .hint{font-size:.8rem;color:var(--mut);margin:6px 0 0;min-height:1.1em}
@@ -132,7 +134,7 @@ dialog.dlg{width:min(560px,94vw);max-height:88vh;overflow:auto}
 <div class="bar">
   <span>Ancestors <button data-step="up:-1">−</button> <b id="nu">2</b> <button data-step="up:1">+</button></span>
   <span>Descendants <button data-step="down:-1">−</button> <b id="nd">2</b> <button data-step="down:1">+</button></span>
-  <span>Zoom <button data-z="-1">−</button> <button class="fit" data-z="0">Fit</button> <button data-z="1">+</button></span><span>Show <select id="flt"></select></span><button class="wide" data-act="home" title="Home">⌂ Home</button><span id="note" style="color:#c0392b"></span>
+  <span>Zoom <button data-z="-1">−</button> <button class="fit" data-z="0">Fit</button> <button data-z="1">+</button></span><span>View <select id="vw"></select></span><span>Show <select id="flt"></select></span><button class="wide" data-act="home" title="Home">⌂ Home</button><span id="note" style="color:#c0392b"></span>
 </div>
 <div id="bn" hidden><span id="bnm"></span><button class="btn p sm" data-act="bkbanner">Back up now</button><button class="btn sm" data-act="snooze">Later</button></div>
 <main>
@@ -383,12 +385,49 @@ function place(L){
   return{x,w:Math.max(...Object.values(x))+W/2};
 }
 function render(){
-  reindex();const t=$('#tree'),L=layout();$('#note').textContent=L&&L.capped?'Showing 300 people. Collapse branches or reduce generations.':'';
+  reindex();if(!db.pedInit){db.pedInit=1;if(db.view===undefined)db.view='ped';if(db.view==='ped'&&db.up<3)db.up=3}
+  fillView();if(db.view!=='full')return renderPed();$('#tree').classList.remove('ped');const t=$('#tree'),L=layout();$('#note').textContent=L&&L.capped?'Showing 300 people. Collapse branches or reduce generations.':'';
   $('#empty').hidden=db.people.length>0;fillFilter();checkBanner();$('#nu').textContent=db.up;$('#nd').textContent=db.down;
   if(!L){t.innerHTML='';return}
   const lab=l=>l===0?'Same generation':l<0?`${-l} generation${-l>1?'s':''} up`:`${l} generation${l>1?'s':''} down`;
   const PX=place(L);t.innerHTML='<svg id="lines"></svg>'+L.ls.map(l=>`<div class="gen"><small>${lab(l)}</small><div class="row" style="width:${PX.w}px">${L.rows[l].map(i=>card(i,PX.x[i])).join('')}</div></div>`).join('');
   requestAnimationFrame(()=>{lines();if(ctrFor!==db.focus){ctrFor=db.focus;centerFocus()}});
+}
+
+function fillView(){const v=$('#vw');if(!v)return;const h=`<option value="ped">${L2('Ancestor chart','Árvore de antepassados')}</option><option value="full">${L2('Full family','Família completa')}</option>`;if(v.dataset.h!==h){v.innerHTML=h;v.dataset.h=h}v.value=db.view==='full'?'full':'ped'}
+const gRank=i=>({male:0,female:1}[P(i).gender]??2);
+function pedPair(i){let r=parents(i);const l=r.filter(x=>LIN.includes(x.type));if(l.length)r=l;
+  const ids=uq(r.map(x=>x.personAId)).filter(passes).slice(0,2).sort((a,b)=>gRank(a)-gRank(b));
+  if(ids.length===1)return gRank(ids[0])===1?[null,ids[0]]:[ids[0],null];return[ids[0]||null,ids[1]||null]}
+function renderPed(){
+  const t=$('#tree');t.classList.add('ped');$('#empty').hidden=db.people.length>0;fillFilter();checkBanner();$('#nu').textContent=db.up;$('#nd').textContent=db.down;$('#note').textContent='';
+  const f=db.focus;if(!f||!P(f)){t.innerHTML='';return}prepFilter();
+  const D=Math.max(0,Math.min(db.up,5)),U=140,used=new Set([f]),slots=[];for(let d=0;d<=D;d++)slots.push([]);slots[0][0]=f;
+  const miss=(c,role)=>({ph:c,role});
+  for(let d=0;d<D;d++)slots[d].forEach((id,k)=>{if(!id||id.ph)return;const [a,b]=pedPair(id);
+    [[a,'father'],[b,'mother']].forEach(([q,role],n)=>{if(q&&!used.has(q)){used.add(q);slots[d+1][2*k+n]=q}else if(!q)slots[d+1][2*k+n]=miss(id,role)})});
+  const xs={},rows=[];
+  for(let d=D;d>=0;d--){const w=Math.pow(2,D-d);const it=[];slots[d].forEach((id,k)=>{if(id)it.push({id,x:(k+.5)*w*U})});rows.push({d,it})}
+  const xf=(.5)*Math.pow(2,D)*U;rows.forEach(r=>r.it.forEach(o=>{if(!o.id.ph)xs[o.id]=o.x}));
+  // partners of the selected person sit beside them
+  const base=rows[rows.length-1];
+  spo(f).filter(i=>passes(i)&&!used.has(i)).slice(0,3).forEach((i,n)=>{used.add(i);xs[i]=xf+(n+1)*U;base.it.push({id:i,x:xf+(n+1)*U})});
+  // descendants below
+  let prev=[f,...base.it.filter(o=>o.id!==f&&!o.id.ph).map(o=>o.id)];const down=[];
+  for(let l=1;l<=db.down;l++){
+    const ids=[];prev.forEach(p=>{if(db.collapsed[p]&&p===f&&false)return;if(db.collapsed[p])return;chi(p).forEach(c=>{if(!used.has(c)&&passes(c)&&ids.length<120){used.add(c);ids.push(c)}})});
+    if(!ids.length)break;
+    const des=ids.map(c=>{const ps=parents(c).map(r=>xs[r.personAId]).filter(v=>v!==undefined);return{id:c,x:ps.length?ps.reduce((a,b)=>a+b,0)/ps.length:xf}}).sort((a,b)=>a.x-b.x);
+    let e=-1e9;des.forEach(o=>{o.d=o.x;o.x=Math.max(o.x,e+U);e=o.x});const sh=des.reduce((a,o)=>a+o.x-o.d,0)/des.length;des.forEach(o=>{o.x-=sh;xs[o.id]=o.x});
+    for(let k=1;k<des.length;k++)if(des[k].x-des[k-1].x<U)des[k].x=des[k-1].x+U;
+    down.push({d:-l,it:des.map(o=>({id:o.id,x:o.x}))});prev=ids;
+  }
+  const all=[...rows,...down];let mn=1e9,mx=-1e9;all.forEach(r=>r.it.forEach(o=>{mn=Math.min(mn,o.x-60);mx=Math.max(mx,o.x+60)}));
+  const NA=['','Parents','Grandparents','Great-grandparents'],NP=['','Pais','Avós','Bisavós','Trisavós','Tetravós'],
+  lab=d=>d===0?L2('Selected person','Pessoa selecionada'):d>0?(lang==='pt'?NP[d]:(NA[d]||`${d-2}× great-grandparents`)):(lang==='pt'?['','Filhos','Netos','Bisnetos'][-d]||`${-d}ª geração abaixo`:['','Children','Grandchildren','Great-grandchildren'][-d]||`${-d} generations down`);
+  const ph=(o,x)=>`<button class="card ph" data-ph="${o.ph}" data-role="${o.role}" style="left:${x-60}px"><span class="plus">＋</span><b>${o.role==='father'?L2('Add father','Adicionar pai'):L2('Add mother','Adicionar mãe')}</b></button>`;
+  t.innerHTML='<svg id="lines"></svg>'+all.map(r=>`<div class="gen${r.d>0?' anc':''}"><small>${lab(r.d)}</small><div class="row" style="width:${mx-mn}px">${r.it.map(o=>o.id.ph?ph(o.id,o.x-mn):card(o.id,o.x-mn)).join('')}</div></div>`).join('');
+  requestAnimationFrame(()=>{lines();if(ctrFor!==db.focus){ctrFor=db.focus;fitZ(.45);centerFocus()}});
 }
 let ctrFor=null;
 function centerFocus(id){const e=$(`#tree [data-id="${id||db.focus}"]`),c=$('#canvas');if(!e||!c)return;
@@ -401,8 +440,9 @@ function lines(){
   let h='';CP={};Object.keys(els).forEach(id=>{CP[id]=R(id)});
   db.rels.forEach(r=>{const a=R(r.personAId),b=R(r.personBId);if(!a||!b)return;
     const c=r.type==='partner'?'dot':(r.type==='adoptive'||r.type==='step')?'dash':'';
-    if(PAR.includes(r.type)){const x1=a.x+a.w/2,y1=a.y+a.h,x2=b.x+b.w/2,y2=b.y,m=(y1+y2)/2;h+=`<path class="${c}" d="M${x1} ${y1}C${x1} ${m} ${x2} ${m} ${x2} ${y2}"/>`}
-    else{const [l,rt]=a.x<b.x?[a,b]:[b,a];h+=`<path class="couple ${c}" d="M${l.x+l.w} ${l.y+l.h/2}L${rt.x} ${rt.y+rt.h/2}"/>`}});
+    if(PAR.includes(r.type)){const x1=a.x+a.w/2,y1=a.y+a.h,x2=b.x+b.w/2,y2=b.y,m=(y1+y2)/2;h+=db.view==='full'?`<path class="${c}" d="M${x1} ${y1}C${x1} ${m} ${x2} ${m} ${x2} ${y2}"/>`:`<path class="${c}" d="M${x1} ${y1}V${m}H${x2}V${y2}"/>`}
+    else{const [l,rt]=a.x<b.x?[a,b]:[b,a];if(db.view!=='full'&&rt.x-(l.x+l.w)>60)return;h+=`<path class="couple ${c}" d="M${l.x+l.w} ${l.y+l.h/2}L${rt.x} ${rt.y+rt.h/2}"/>`}});
+  t.querySelectorAll('[data-ph]').forEach(e=>{const a=R(e.dataset.ph);if(!a)return;let x=0,y=0,n=e;while(n&&n!==t){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent}const x1=x+e.offsetWidth/2,y1=y+e.offsetHeight,x2=a.x+a.w/2,y2=a.y,m=(y1+y2)/2;h+=`<path class="ph" d="M${x1} ${y1}V${m}H${x2}V${y2}"/>`});
   s.innerHTML=h;applyZ();
 }
 function setFocus(i){db.focus=i;sel=i;save();render();profile();ctrFor=i;centerFocus(i)}
@@ -481,7 +521,8 @@ document.addEventListener('click',e=>{
   const tg=t.closest('[data-tg]');
   if(tg){const i=tg.dataset.tg;db.collapsed[i]=!db.collapsed[i];save();return render()}
   const zb=t.closest('[data-z]');
-  if(zb){const n=+zb.dataset.z;if(n===0)setZ(Math.min(1,($('#canvas').clientWidth-8)/$('#tree').offsetWidth));else setZ(z*(n>0?1.2:1/1.2));centerFocus();return}
+  if(zb){const n=+zb.dataset.z;if(n===0)fitZ();else setZ(z*(n>0?1.2:1/1.2));centerFocus();return}
+  const phb=t.closest('[data-ph]');if(phb){sel=phb.dataset.ph;return openAddRel(phb.dataset.ph,'parent:biological')}
   const c=t.closest('.card');
   if(c)return setFocus(c.dataset.id);
   const g=t.closest('[data-go]');if(g){$('#res').hidden=true;$('#q').value='';const dg=t.closest('dialog');if(dg)dg.close();return setFocus(g.dataset.go)}
@@ -580,6 +621,7 @@ function showCompare(){
 $('#cp').onchange=showCompare;
 let z=1,pd=0,dr=null;const cv=$('#canvas');
 function applyZ(){const t=$('#tree'),w=$('#zw');t.style.transform=`scale(${z})`;w.style.width=t.offsetWidth*z+'px';w.style.height=t.offsetHeight*z+'px';drawMini()}
+function fitZ(mn){const c=$('#canvas'),t=$('#tree');let v=Math.min(1,(c.clientWidth-8)/t.offsetWidth);if(db.view!=='full')v=Math.min(v,(c.clientHeight-8)/t.offsetHeight);setZ(Math.max(v,mn||0))}
 function setZ(v){z=Math.max(.2,Math.min(1.6,v));applyZ()}
 cv.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pd)setZ(z*d/pd);pd=d}},{passive:true});
 cv.addEventListener('touchend',()=>pd=0);
@@ -595,6 +637,7 @@ function prepFilter(){FS=null;const f=db.filter||'all',foc=db.focus;if(!foc||!P(
   if(f==='blood'){const A=Object.keys(anc(foc));FS=new Set();db.people.forEach(p=>{const B=anc(p.id);if(A.some(k=>k in B))FS.add(p.id)})}
   else if(f.startsWith('side:')){const sd=f.slice(5);if(!P(sd))return;const set=new Set(Object.keys(anc(sd)));desc(sd).forEach(x=>set.add(x));set.add(sd);[...set].forEach(x=>partners(x).forEach(r=>set.add(other(r,x))));set.add(foc);partners(foc).forEach(r=>set.add(other(r,foc)));FS=set}}
 const passes=i=>{if(i===db.focus)return true;const f=db.filter||'all';if(f==='living')return !P(i).deathDate;if(f==='deceased')return !!P(i).deathDate;return !FS||FS.has(i)};
+$('#vw').onchange=e=>{db.view=e.target.value;save();ctrFor=null;render()};
 function fillFilter(){const s=$('#flt');if(!s)return;let cur=db.filter||'all';
   let h=`<option value="all">${L2('Everyone','Todos')}</option><option value="living">${L2('Living only','Só vivos')}</option><option value="deceased">${L2('Deceased only','Só falecidos')}</option><option value="blood">${L2('Blood relatives','Parentes consanguíneos')}</option>`;
   uq(parents(db.focus||'').map(r=>r.personAId)).forEach(i=>{h+=`<option value="side:${i}">${L2('Line of ','Linha de ')}${esc(P(i).fullName)}</option>`});
