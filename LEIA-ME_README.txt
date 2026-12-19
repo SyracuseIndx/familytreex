@@ -22,6 +22,7 @@ Using it:
 10. Print: Menu > Print tree or save as PDF, or "Print" in a profile.
 11. GEDCOM: Menu > Export GEDCOM file creates a file other family-tree programs can open (photos not included). Import GEDCOM file adds people from such a file without removing yours.
 12. On a phone there is a bottom bar with Home, + Person and Menu.
+13. Optional online accounts: Menu > Account & cloud lets you sign in, keep your tree online, open it on other phones and share it with relatives (edit or view only). This needs the Family Tree server (see family-tree-server.zip, DEPLOY.txt). Without a server the app works as before, on this device only.
 
 PORTUGUÊS
 ---------
@@ -44,3 +45,4 @@ Como usar:
 10. Imprimir: Menu > Imprimir árvore ou guardar em PDF, ou "Imprimir" num perfil.
 11. GEDCOM: Menu > Exportar ficheiro GEDCOM cria um ficheiro que outros programas de árvore genealógica abrem (sem fotografias). Importar ficheiro GEDCOM acrescenta pessoas de um ficheiro desses sem apagar as suas.
 12. No telemóvel há uma barra em baixo com Início, + Pessoa e Menu.
+13. Contas online (opcional): Menu > Conta e nuvem permite entrar, guardar a árvore online, abri-la noutros telemóveis e partilhá-la com familiares (editar ou só ver). Precisa do servidor Family Tree (veja family-tree-server.zip, DEPLOY.txt). Sem servidor o aplicativo funciona como antes, só neste dispositivo.

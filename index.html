@@ -87,6 +87,12 @@ dialog h3{margin:0 0 6px}label{display:block;margin:10px 0 3px;font-size:.8rem;c
  #pp h1{margin:0 0 4px}#pp h3{margin:16px 0 4px;border-bottom:1px solid #999}#pp img.ph{width:110px;height:110px;object-fit:cover;border-radius:8px;float:right}
  #pp table{border-collapse:collapse}#pp th{text-align:left;padding:2px 14px 2px 0;color:#555;font-weight:600}
 }
+
+#cs{color:var(--mut);font-size:.78rem}
+.cl-row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)}.cl-row span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cl-row small{color:var(--mut)}.cl-note{font-size:.82rem;color:var(--mut)}.cl-err{color:#c0392b;font-size:.85rem;min-height:1.2em}
+a.btn{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}.cl-link{display:flex;gap:6px;margin:4px 0}.cl-link input{font-size:.78rem}
+body.ro [data-act="newp"],body.ro [data-act="addrel"],body.ro [data-act="edit"],body.ro [data-act="del"],body.ro [data-act="backup"],body.ro [data-act="wexample"],body.ro .x[data-rd],body.ro #empty,body.ro label.btn:has(#gi){display:none!important}
 </style>
 </head>
 <body>
@@ -99,7 +105,7 @@ dialog h3{margin:0 0 6px}label{display:block;margin:10px 0 3px;font-size:.8rem;c
 <div class="bar">
   <span>Ancestors <button data-step="up:-1">−</button> <b id="nu">2</b> <button data-step="up:1">+</button></span>
   <span>Descendants <button data-step="down:-1">−</button> <b id="nd">2</b> <button data-step="down:1">+</button></span>
-  <span>Zoom <button data-z="-1">−</button> <button class="fit" data-z="0">Fit</button> <button data-z="1">+</button></span><span>Show <select id="flt"></select></span><button class="wide" data-act="home" title="Home">⌂ Home</button><span id="note" style="color:#c0392b"></span>
+  <span>Zoom <button data-z="-1">−</button> <button class="fit" data-z="0">Fit</button> <button data-z="1">+</button></span><span>Show <select id="flt"></select></span><button class="wide" data-act="home" title="Home">⌂ Home</button><span id="cs"></span><span id="note" style="color:#c0392b"></span>
 </div>
 <main>
   <div id="canvas">
@@ -157,6 +163,7 @@ dialog h3{margin:0 0 6px}label{display:block;margin:10px 0 3px;font-size:.8rem;c
 
 <dialog id="cd"><h3>How are they related?</h3><p id="cn" style="margin:0;color:var(--mut);font-size:.85rem"></p><label>Compare with</label><select id="cp"></select><div id="cr" style="margin-top:12px;line-height:1.5"></div><div class="acts"><button class="btn" data-act="cancel">Close</button></div></dialog>
 <dialog id="md"><h3>Menu</h3><div class="mlist">
+<button class="btn" data-act="cloud"><span>☁️</span> Account &amp; cloud</button>
 <button class="btn" data-act="backup"><span>💾</span> Backup &amp; restore</button>
 <button class="btn" data-act="print"><span>🖨️</span> Print tree or save as PDF</button>
 <button class="btn" data-act="gedout"><span>⬇️</span> Export GEDCOM file</button>
@@ -166,13 +173,17 @@ dialog h3{margin:0 0 6px}label{display:block;margin:10px 0 3px;font-size:.8rem;c
 </div><div class="acts"><button class="btn" data-act="cancel">Close</button></div></dialog>
 <dialog id="wd" class="dlg"><div id="wb" class="hl"></div></dialog>
 <dialog id="hd" class="dlg"><h3>Help and tutorial</h3><div id="hb" class="hl"></div><div class="acts"><button class="btn p" data-act="welcome">Show the quick start</button><button class="btn" data-act="cancel">Close</button></div></dialog>
+<dialog id="cl" class="dlg"><h3 id="clh"></h3><div id="cb" class="hl"></div><div class="acts"><button class="btn" data-act="cancel">Close</button></div></dialog>
+<dialog id="sh" class="dlg"><h3 id="shh"></h3><div id="sb" class="hl"></div><div class="acts"><button class="btn" data-act="cancel">Close</button></div></dialog>
+<dialog id="cf" class="dlg"><h3 id="cfh"></h3><p id="cfp" style="margin:0 0 8px"></p><div class="acts" id="cfa"></div></dialog>
 <dialog id="ad"><p id="am" style="margin:0 0 4px"></p><div class="acts"><button class="btn p" id="ay">Yes</button><button class="btn" id="an">OK</button></div></dialog>
 <script>
 const $=s=>document.querySelector(s),K='familytree.v1';
 let db={people:[],rels:[],focus:null,up:1,down:1,collapsed:{}},sel=null,pending=null,editId=null,photoTmp=null;
 try{const s=localStorage.getItem(K);if(s)Object.assign(db,JSON.parse(s))}catch(e){}
 let lang=db.lang||(/^pt/i.test(typeof navigator!=='undefined'&&navigator.language||'')?'pt':'en');
-const save=()=>{try{localStorage.setItem(K,JSON.stringify(db))}catch(e){say('Could not save: browser storage is full or blocked.')}};
+const save=()=>{if(RO)return;try{localStorage.setItem(K,JSON.stringify(db))}catch(e){say('Could not save: browser storage is full or blocked.')}try{cloudDirty()}catch(e){}};
+var RO=false;
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 let pm={},ix={par:{},chi:{},cou:{}};const P=i=>pm[i];
 function reindex(){ac={};pm={};db.people.forEach(p=>pm[p.id]=p);ix={par:{},chi:{},cou:{}};const add=(m,k,v)=>(m[k]=m[k]||[]).push(v);db.rels.forEach(r=>{if(PAR.includes(r.type)){add(ix.par,r.personBId,r);add(ix.chi,r.personAId,r)}else{add(ix.cou,r.personAId,r);add(ix.cou,r.personBId,r)}})}
@@ -297,7 +308,7 @@ function layout(){
 const card=i=>{const p=P(i),k=children(i).length,c=db.collapsed[i];return `<button class="card${i===db.focus?' on':''}" data-id="${i}">${av(p)}<b>${esc(p.fullName)}</b><span>${esc(years(p))}</span>${db.focus&&i!==db.focus?`<span class="rl">${esc(label(db.focus,i))}</span>`:''}${k?`<span class="tg" role="button" data-tg="${i}">${c?'▸ '+desc(i).size:'▾'}</span>`:''}</button>`};
 function render(){
   reindex();const t=$('#tree'),L=layout();$('#note').textContent=L&&L.capped?'Showing 300 people. Collapse branches or reduce generations.':'';
-  $('#empty').hidden=db.people.length>0;fillFilter();$('#nu').textContent=db.up;$('#nd').textContent=db.down;
+  $('#empty').hidden=db.people.length>0;fillFilter();roUI();$('#nu').textContent=db.up;$('#nd').textContent=db.down;
   if(!L){t.innerHTML='';return}
   const lab=l=>l===0?'Same generation':l<0?`${-l} generation${-l>1?'s':''} up`:`${l} generation${l>1?'s':''} down`;
   t.innerHTML='<svg id="lines"></svg>'+L.ls.map(l=>`<div class="gen"><small>${lab(l)}</small><div class="row">${L.rows[l].map(card).join('')}</div></div>`).join('');
@@ -401,6 +412,7 @@ document.addEventListener('click',e=>{
     case'restore':doRestore($('#bt').value);break;
     case'savefile':saveFile();break;
     case'menu':$('#md').showModal();break;
+    case'cloud':openCloud();break;
     case'help':openHelp();break;
     case'home':{const h=db.home&&P(db.home)?db.home:(db.people[0]&&db.people[0].id);if(h)setFocus(h);break}
     case'print':printTree();break;
@@ -418,7 +430,7 @@ $('#q').oninput=e=>{
 };
 const PT={"🌳 Family Tree": "🌳 Árvore Genealógica", "+ Person": "+ Pessoa", "Backup": "Cópia", "Ancestors": "Antepassados", "Descendants": "Descendentes", "Fit": "Ajustar", "Start your tree": "Comece a sua árvore", "Add the first person (for example, yourself), then use “Add relative” on their profile.": "Adicione a primeira pessoa (por exemplo, você) e depois use “Adicionar familiar” no perfil dela.", "+ Add first person": "+ Adicionar primeira pessoa", "Person": "Pessoa", "New person": "Nova pessoa", "Edit person": "Editar pessoa", "Full name *": "Nome completo *", "Gender": "Género", "Unknown": "Desconhecido", "Female": "Feminino", "Male": "Masculino", "Other": "Outro", "Date of birth": "Data de nascimento", "Date of death (optional)": "Data de falecimento (opcional)", "Birthplace": "Local de nascimento", "Current location": "Localização atual", "Profile photo": "Fotografia de perfil", "Remove current photo": "Remover fotografia atual", "Biography / notes": "Biografia / notas", "Save": "Guardar", "Cancel": "Cancelar", "Search people…": "Pesquisar pessoas…", "1950 or 1950-03-14": "1950 ou 1950-03-14", "Add relative": "Adicionar familiar", "This person’s…": "Adicionar como…", "Who?": "Quem?", "Continue": "Continuar", "Through which relative?": "Através de que familiar?", "＋ New person": "＋ Nova pessoa", "None yet. Add that relative first.": "Ainda nenhum. Adicione primeiro esse familiar.", "Direct": "Direto", "Sibling": "Irmãos", "Extended": "Família alargada", "Ancestral / descendant": "Ascendentes / descendentes", "Marital": "Conjugal", "In-law": "Afinidade (sogros, cunhados)", "Step": "Padrasto / enteado", "Adoptive": "Adoção", "Foster": "Acolhimento", "Reproductive": "Reprodução", "Guardianship": "Tutela", "Parent (biological)": "Pai/Mãe (biológico)", "Child (biological)": "Filho(a) (biológico)", "Grandparent": "Avô/Avó", "Grandchild": "Neto(a)", "Sibling (shares their parents)": "Irmão(ã) (partilha os pais)", "Aunt / uncle": "Tio / Tia", "Niece / nephew": "Sobrinho(a)", "Cousin (any degree)": "Primo(a) (qualquer grau)", "Great-grandparent": "Bisavô/Bisavó", "Great-grandchild": "Bisneto(a)", "Spouse": "Cônjuge", "Partner": "Companheiro(a)", "Former spouse": "Ex-cônjuge", "Former partner": "Ex-companheiro(a)", "Parent-in-law": "Sogro(a)", "Child-in-law": "Genro / Nora", "Sibling-in-law": "Cunhado(a)", "Step-parent (direct link)": "Padrasto/Madrasta (ligação direta)", "Step-child (direct link)": "Enteado(a) (ligação direta)", "Step-parent (parent's spouse)": "Padrasto/Madrasta (cônjuge do pai/mãe)", "Step-child (spouse's child)": "Enteado(a) (filho(a) do cônjuge)", "Step-sibling": "Irmão(ã) por afinidade", "Adoptive parent": "Pai/Mãe adotivo(a)", "Adopted child": "Filho(a) adotivo(a)", "Foster parent": "Pai/Mãe de acolhimento", "Foster child": "Filho(a) de acolhimento", "Donor": "Doador(a)", "Birth parent": "Progenitor(a) biológico(a)", "Gestational parent": "Progenitor(a) gestacional", "Surrogate": "Gestante de substituição", "Intended parent": "Pai/Mãe de intenção", "Guardian": "Tutor(a)", "Ward": "Tutelado(a)", "Your tree is saved in this browser only. Save a backup file to keep it safe, and use “Restore from file” to load it again. The text box is an alternative: copy it, or paste a backup into it and press Restore.": "A sua árvore fica guardada apenas neste navegador. Guarde um ficheiro de cópia de segurança para a proteger e use “Restaurar de um ficheiro” para a carregar de novo. A caixa de texto é uma alternativa: copie-a, ou cole lá uma cópia e carregue em Restaurar.", "Save backup file": "Guardar ficheiro de cópia", "Restore from file": "Restaurar de um ficheiro", "Copy": "Copiar", "Restore pasted text": "Restaurar texto colado", "Close": "Fechar", "How are they related?": "Qual é o parentesco?", "Compare with": "Comparar com", "How related?": "Que parentesco?", "Yes": "Sim", "Cancel ": "Cancelar", "Parents": "Pais", "Partners": "Parceiros", "Children": "Filhos", "Siblings": "Irmãos", "Born": "Nascimento", "Died": "Falecimento", "Lives in": "Reside em", "male": "masculino", "female": "feminino", "other": "outro", "+ Add relative": "+ Adicionar familiar", "Edit": "Editar", "Delete": "Eliminar", "Remove this link": "Remover esta ligação", "biological": "biológico", "adoptive": "adotivo", "step": "por afinidade", "foster": "acolhimento", "guardian": "tutor", "birth": "progenitor biológico", "gestational": "gestacional", "donor": "doador", "surrogate": "gestante de substituição", "intended": "de intenção", "spouse": "cônjuge", "partner": "companheiro(a)", "Same generation": "Mesma geração", "No matches": "Sem resultados", "Add more people to compare.": "Adicione mais pessoas para comparar.", "Could not save: browser storage is full or blocked.": "Não foi possível guardar: o armazenamento do navegador está cheio ou bloqueado.", "A person cannot be related to themselves.": "Uma pessoa não pode ser familiar de si própria.", "That relationship already exists.": "Essa relação já existe.", "That would make someone their own ancestor.": "Isso faria com que alguém fosse antepassado de si próprio.", "Add a parent to this person first; siblings share parents.": "Adicione primeiro um pai ou mãe a esta pessoa; os irmãos partilham os pais.", "Choose the relative to connect through.": "Escolha o familiar através do qual ligar.", "Add the connecting relative first (for example a parent), then try again.": "Adicione primeiro o familiar de ligação (por exemplo, um pai ou mãe) e tente de novo.", "That is not a valid backup. Choose the backup file again, or paste all of the text from the first { to the last }.": "Isto não é uma cópia de segurança válida. Escolha o ficheiro de novo, ou cole todo o texto, do primeiro { ao último }.", "Remove this relationship? Both people stay in the tree.": "Remover esta relação? As duas pessoas permanecem na árvore.", "No family connection found. They share no ancestor, and there is no marriage or step link between them.": "Nenhuma ligação familiar encontrada. Não partilham antepassados e não há casamento nem ligação por afinidade entre eles.", "Showing 300 people. Collapse branches or reduce generations.": "A mostrar 300 pessoas. Feche ramos ou reduza as gerações."};
 const PR=[[/^Delete (.+) and all their links\? Other people stay\.$/,m=>`Eliminar ${m[1]} e todas as suas ligações? As outras pessoas permanecem.`],[/^Replace your current tree with this backup \((\d+) people\)\?$/,m=>`Substituir a árvore atual por esta cópia (${m[1]} pessoas)?`],[/^Starting from (.+)$/,m=>`A partir de ${m[1]}`],[/^(\d+) generations? up$/,m=>`${m[1]} geraç${m[1]>1?'ões':'ão'} acima`],[/^(\d+) generations? down$/,m=>`${m[1]} geraç${m[1]>1?'ões':'ão'} abaixo`],[/^(.+) \(former\)$/,m=>`${T(m[1])} (ex)`]];
-Object.assign(PT,{"☰ Menu":"☰ Menu","Menu":"Menu","Home":"Início","⌂ Home":"⌂ Início","Show":"Mostrar","Print":"Imprimir","Backup & restore":"Cópia de segurança e restauro","Print tree or save as PDF":"Imprimir árvore ou guardar em PDF","Export GEDCOM file":"Exportar ficheiro GEDCOM","Import GEDCOM file":"Importar ficheiro GEDCOM","Help and tutorial":"Ajuda e tutorial","Language":"Idioma","Close":"Fechar","Show the quick start":"Mostrar o início rápido"});
+Object.assign(PT,{"Account & cloud":"Conta e nuvem","☰ Menu":"☰ Menu","Menu":"Menu","Home":"Início","⌂ Home":"⌂ Início","Show":"Mostrar","Print":"Imprimir","Backup & restore":"Cópia de segurança e restauro","Print tree or save as PDF":"Imprimir árvore ou guardar em PDF","Export GEDCOM file":"Exportar ficheiro GEDCOM","Import GEDCOM file":"Importar ficheiro GEDCOM","Help and tutorial":"Ajuda e tutorial","Language":"Idioma","Close":"Fechar","Show the quick start":"Mostrar o início rápido"});
 function T(s){if(PT[s])return PT[s];for(const [r,f] of PR){const m=s.match(r);if(m)return f(m)}return s}
 function tnode(n){
   if(n.nodeType===3){if(n.__en===undefined)n.__en=n.nodeValue;const t=n.__en.trim();if(t)n.nodeValue=lang==='pt'?n.__en.replace(t,()=>T(t)):n.__en}
@@ -597,10 +609,149 @@ $('#gi').onchange=async e=>{const f=e.target.files[0];if(!f)return;let t='';try{
   const d=gedToData(t);if(!d.people.length){say(L2('No people found in that file.','Nenhuma pessoa encontrada nesse ficheiro.'));return}mergeData(d)};
 $('#q').onkeydown=e=>{if(e.key==='Enter'){const a=$('#res a[data-go]');if(a)a.click()}};
 
+
+/* ====================== accounts, cloud sync, sharing ====================== */
+const AK='ft.auth';let auth=null;try{auth=JSON.parse(localStorage.getItem(AK)||'null')}catch(e){}
+const QS=new URLSearchParams(location.search),VT=QS.get('view');
+let cKeep={e:'',n:''},cmode='login',cErr='',syncT=0,syncing=false,cState='',cLists=null,shareData=null;
+const hsh=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return h};
+const sigNow=()=>hsh(JSON.stringify([db.people,db.rels]));
+const saveLocal=()=>{if(RO)return;try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}};
+const treeData=()=>({people:db.people,rels:db.rels,focus:db.focus,home:db.home||null});
+const apiBase=()=>{let b=(auth&&auth.api)||localStorage.getItem('ft.api')||'';if(!b&&/^https?:/.test(location.protocol))b=location.origin;return b.replace(/\/+$/,'')};
+const EM={auth:['Please sign in again.','Entre de novo na sua conta.'],login:['Wrong email or password.','Email ou palavra-passe errados.'],email:['Please enter a valid email address.','Escreva um endereço de email válido.'],password:['The password needs at least 8 characters.','A palavra-passe precisa de pelo menos 8 caracteres.'],exists:['An account with that email already exists. Try signing in.','Já existe uma conta com esse email. Tente entrar.'],rate:['Too many attempts. Wait a few minutes and try again.','Demasiadas tentativas. Espere uns minutos e tente de novo.'],network:['Could not reach the server. Check your internet connection and the server address.','Não foi possível contactar o servidor. Verifique a internet e o endereço do servidor.'],noserver:['Enter the server address first (under Server settings).','Escreva primeiro o endereço do servidor (em Definições do servidor).'],notfound:['That tree was not found, or you no longer have access.','Essa árvore não foi encontrada, ou já não tem acesso.'],readonly:['You can only view this tree.','Só pode ver esta árvore.'],owneronly:['Only the owner can do that.','Só o dono pode fazer isso.'],invite:['That invitation code is not valid.','Esse código de convite não é válido.'],wrongemail:['This invitation was sent to a different email address. Sign in with the invited email.','Este convite foi enviado para outro email. Entre com o email que foi convidado.'],self:['That is your own email.','Esse é o seu próprio email.'],limit:['Limit reached.','Limite atingido.'],data:['The tree data is not valid.','Os dados da árvore não são válidos.'],toolarge:['The tree is too large to upload (photos?).','A árvore é demasiado grande para enviar (fotografias?).'],server:['Server error. Try again later.','Erro no servidor. Tente mais tarde.']};
+const emsg=e=>{const m=EM[e&&e.code];return m?L2(m[0],m[1]):L2('Something went wrong.','Algo correu mal.')};
+async function api(method,path,body){const base=apiBase();if(!base)throw{code:'noserver'};let r;
+  try{r=await fetch(base+'/api'+path,{method,headers:{'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth.token}:{})},body:body?JSON.stringify(body):undefined})}catch(e){throw{code:'network'}}
+  let j={};try{j=await r.json()}catch(e){}
+  if(r.status===401&&auth&&path!=='/login'&&path!=='/register'){auth=null;try{localStorage.removeItem(AK)}catch(e){}setCS();}
+  if(!r.ok)throw{code:j.error||'server',status:r.status,j};return j}
+function roUI(){document.body.classList.toggle('ro',RO||!!(db.cloud&&db.cloud.role==='view'))}
+function setCS(st){if(st!==undefined)cState=st;const e=$('#cs');if(!e)return;
+  const T={saving:['☁ Saving…','☁ A guardar…'],synced:['☁ Synced ✓','☁ Sincronizado ✓'],offline:['☁ Offline, will retry','☁ Sem ligação, vai tentar de novo'],error:['☁ Sync problem','☁ Problema de sincronização'],conflict:['☁ Needs your attention','☁ Precisa da sua atenção']};
+  if(RO){e.textContent=L2('Read-only view','Vista só de leitura');return}
+  if(!db.cloud){e.textContent='';return}
+  if(!auth){e.textContent=L2('☁ Sign in to sync','☁ Entre para sincronizar');return}
+  if(db.cloud.role==='view'){e.textContent=L2('☁ View only','☁ Só leitura');return}
+  const t=T[cState]||T.synced;e.textContent=L2(t[0],t[1])}
+function cloudDirty(){if(RO||!db.cloud||!auth||db.cloud.role==='view')return;if(sigNow()===db.cloud.h)return;setCS('saving');clearTimeout(syncT);syncT=setTimeout(push,1500)}
+function applyRemote(d,ver){db.people=d.people;db.rels=d.rels;if(d.home)db.home=d.home;db.collapsed={};
+  db.focus=P2(db.focus)?db.focus:(d.focus&&d.people.some(p=>p.id===d.focus)?d.focus:(d.people[0]?d.people[0].id:null));sel=null;reindex();
+  if(db.cloud){db.cloud.version=ver;db.cloud.h=sigNow()}saveLocal();render();profile()}
+function P2(i){return !!i&&db.people.some(p=>p.id===i)}
+async function push(){if(!db.cloud||!auth||RO||db.cloud.role==='view')return;
+  if(syncing){clearTimeout(syncT);syncT=setTimeout(push,800);return}
+  const h=sigNow();if(h===db.cloud.h){setCS('synced');return}
+  syncing=true;const id=db.cloud.id;
+  try{const r=await api('PUT','/trees/'+id,{baseVersion:db.cloud.version,data:treeData()});
+    if(db.cloud&&db.cloud.id===id){db.cloud.version=r.version;db.cloud.h=h;saveLocal()}setCS('synced');if(sigNow()!==h)cloudDirty()}
+  catch(e){if(e.code==='conflict')askConflict(e.j);else if(e.code==='network'){setCS('offline');clearTimeout(syncT);syncT=setTimeout(push,20000)}else{setCS('error');if(e.code==='toolarge'||e.code==='data')say(emsg(e))}}
+  finally{syncing=false}}
+async function pullCheck(){if(!db.cloud||!auth||RO||syncing)return;syncing=true;const id=db.cloud.id;
+  try{const r=await api('GET','/trees/'+id+'?since='+db.cloud.version);
+    if(db.cloud&&db.cloud.role!==r.role){db.cloud.role=r.role;saveLocal();roUI()}
+    if(r.unchanged){syncing=false;if(sigNow()!==db.cloud.h)cloudDirty();else setCS('synced');return}
+    if(sigNow()!==db.cloud.h&&db.cloud.role!=='view'){syncing=false;askConflict({version:r.version,data:r.data});return}
+    applyRemote(r.data,r.version);setCS('synced');toast(L2('Updated with the latest changes from the cloud.','Atualizado com as últimas alterações da nuvem.'))}
+  catch(e){if(e.code==='notfound'){db.cloud=null;saveLocal();setCS();roUI();say(emsg(e))}else if(e.code==='network')setCS('offline')}
+  finally{syncing=false}}
+function askConflict(j){setCS('conflict');const d=$('#cf');
+  $('#cfh').textContent=L2('Someone else changed this tree','Alguém alterou esta árvore');
+  $('#cfp').textContent=L2('The online version is newer than yours. “Merge” keeps everyone’s people and relationships (a person deleted by one side may come back). “Use online” replaces your copy. “Keep mine” overwrites the online copy with yours.','A versão online é mais recente do que a sua. “Juntar” mantém as pessoas e relações de todos (uma pessoa eliminada por um dos lados pode voltar). “Usar a online” substitui a sua cópia. “Manter a minha” substitui a cópia online pela sua.');
+  $('#cfa').innerHTML=`<button class="btn p" data-cf="merge">${L2('Merge','Juntar')}</button><button class="btn" data-cf="theirs">${L2('Use online','Usar a online')}</button><button class="btn" data-cf="mine">${L2('Keep mine','Manter a minha')}</button>`;
+  d.dataset.ver=j.version;d._data=j.data;if(!d.open)d.showModal()}
+async function resolveConflict(k){const d=$('#cf'),ver=+d.dataset.ver,rd=d._data;d.close();if(!db.cloud||!rd)return;
+  if(k==='theirs'){applyRemote(rd,ver);setCS('synced');return}
+  if(k==='merge'){const ids=new Set(db.people.map(p=>p.id));rd.people.forEach(p=>{if(!ids.has(p.id))db.people.push(p)});
+    const ks=r=>r.personAId+'|'+r.personBId+'|'+r.type,have=new Set(db.rels.map(ks)),ok=new Set(db.people.map(p=>p.id));
+    rd.rels.forEach(r=>{if(!have.has(ks(r))&&ok.has(r.personAId)&&ok.has(r.personBId)){db.rels.push(r);have.add(ks(r))}});reindex()}
+  db.cloud.version=ver;saveLocal();render();profile();syncing=false;await push()}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-cf]');if(c)resolveConflict(c.dataset.cf)});
+addEventListener('online',()=>{if(db.cloud&&auth){pullCheck().then(()=>cloudDirty())}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pullCheck()});
+setInterval(()=>{if(!document.hidden)pullCheck()},45000);
+
+/* ---- account dialog ---- */
+const cE=(id)=>($('#'+id)||{}).value||'';
+async function openCloud(){cErr='';cLists=null;renderCloud();$('#cl').showModal();
+  if(auth){try{cLists=await api('GET','/trees');renderCloud()}catch(e){cErr=emsg(e);renderCloud()}}}
+function renderCloud(){const el=$('#cb');if(!el)return;$('#clh').textContent=L2('Account and cloud','Conta e nuvem');
+  const err=`<div class="cl-err">${esc(cErr)}</div>`;
+  if(RO){el.innerHTML=`<p>${L2('You are viewing a shared tree in read-only mode.','Está a ver uma árvore partilhada só em leitura.')}</p>`;return}
+  if(!auth){const srv=apiBase(),reg=cmode==='register';
+    el.innerHTML=`<p class="cl-note">${L2('Sign in to keep your tree online, open it on any phone, and share it with relatives. Your tree still works without an account.','Entre para guardar a árvore online, abri-la em qualquer telemóvel e partilhá-la com familiares. A árvore continua a funcionar sem conta.')}</p>
+    ${reg?`<label>${L2('Your name','O seu nome')}</label><input id="cl-n" autocomplete="name" value="${esc(cKeep.n)}">`:''}
+    <label>Email</label><input id="cl-e" type="email" autocomplete="email" value="${esc(cKeep.e)}">
+    <label>${L2('Password (8+ characters)','Palavra-passe (8+ caracteres)')}</label><input id="cl-p" type="password" autocomplete="${reg?'new-password':'current-password'}">
+    ${err}
+    <div class="acts"><button class="btn p" data-cl="${reg?'register':'login'}">${reg?L2('Create account','Criar conta'):L2('Sign in','Entrar')}</button><button class="btn" data-cl="mode">${reg?L2('I already have an account','Já tenho conta'):L2('Create a new account','Criar uma conta nova')}</button></div>
+    <details ${srv?'':'open'} style="margin-top:10px"><summary class="cl-note">${L2('Server settings','Definições do servidor')}</summary><label>${L2('Server address','Endereço do servidor')}</label><input id="cl-s" placeholder="https://my-family-tree.onrender.com" value="${esc(srv)}"></details>`;return}
+  const c=db.cloud,roleT=r=>r==='owner'?L2('owner','dono'):r==='edit'?L2('can edit','pode editar'):L2('view only','só leitura');
+  let h=`<p><b>${esc(auth.name||auth.email)}</b><br><span class="cl-note">${esc(auth.email)}</span></p>${err}`;
+  if(c){h+=`<h4>${L2('This device is synced with','Este dispositivo está sincronizado com')}</h4><div class="cl-row"><span><b>${esc(c.name)}</b> <small>${roleT(c.role)}</small></span><span style="display:flex;gap:6px">${c.role==='owner'?`<button class="btn" data-cl="share">${L2('Share','Partilhar')}</button>`:''}<button class="btn" data-cl="detach">${L2('Stop syncing','Parar sincronização')}</button></span></div>`}
+  else h+=`<h4>${L2('Save this tree online','Guardar esta árvore online')}</h4><p class="cl-note">${db.people.length?L2(`${db.people.length} people on this device are not online yet.`,`${db.people.length} pessoas neste dispositivo ainda não estão online.`):L2('Add people first, then save the tree online.','Adicione primeiro pessoas e depois guarde a árvore online.')}</p><label>${L2('Tree name','Nome da árvore')}</label><input id="cl-t" value="${esc(L2('My family tree','A minha árvore'))}"><div class="acts"><button class="btn p" data-cl="upload" ${db.people.length?'':'disabled'}>${L2('Save to the cloud','Guardar na nuvem')}</button></div>`;
+  if(!cLists)h+=`<p class="cl-note">${L2('Loading…','A carregar…')}</p>`;
+  else{const row=(t,sub)=>`<div class="cl-row"><span><b>${esc(t.name)}</b> <small>${t.people} ${L2('people','pessoas')}${sub?' · '+sub:''}</small></span>${c&&c.id===t.id?`<small>${L2('current','atual')}</small>`:`<button class="btn" data-cl="open:${t.id}">${L2('Open','Abrir')}</button>`}</div>`;
+    h+=`<h4>${L2('My trees online','As minhas árvores online')}</h4>${cLists.mine.length?cLists.mine.map(t=>row(t,'')).join(''):`<p class="cl-note">${L2('None yet.','Nenhuma ainda.')}</p>`}`;
+    if(cLists.shared.length)h+=`<h4>${L2('Shared with me','Partilhadas comigo')}</h4>${cLists.shared.map(t=>row(t,roleT(t.role)+' · '+esc(t.owner))).join('')}`}
+  if(localStorage.getItem('familytree.prev'))h+=`<p style="margin-top:10px"><button class="btn" data-cl="prev">${L2('Bring back the tree I had on this device before','Recuperar a árvore que eu tinha neste dispositivo antes')}</button></p>`;
+  h+=`<div class="acts"><button class="btn d" data-cl="logout">${L2('Sign out','Sair')}</button></div>`;el.innerHTML=h}
+async function doAuth(kind){cErr='';cKeep={e:cE('cl-e'),n:cE('cl-n')};const sv=$('#cl-s');if(sv){let v=sv.value.trim();if(v&&!/^https?:\/\//i.test(v))v='https://'+v;try{if(v)localStorage.setItem('ft.api',v);else localStorage.removeItem('ft.api')}catch(e){}}
+  try{const r=await api('POST','/'+kind,{email:cE('cl-e'),password:cE('cl-p'),name:cE('cl-n')});
+    auth={token:r.token,email:r.user.email,name:r.user.name,api:apiBase()};try{localStorage.setItem(AK,JSON.stringify(auth))}catch(e){}
+    setCS();cLists=null;renderCloud();await acceptPending();if(db.cloud)pullCheck();try{cLists=await api('GET','/trees')}catch(e){}renderCloud()}
+  catch(e){cErr=emsg(e);renderCloud()}}
+function stash(){try{if(db.people.length&&!db.cloud)localStorage.setItem('familytree.prev',JSON.stringify({people:db.people,rels:db.rels,focus:db.focus}))}catch(e){}}
+async function openCloudTree(id){cErr='';
+  try{const r=await api('GET','/trees/'+id);
+    const go=()=>{stash();db.cloud={id:r.id,version:r.version,role:r.role,name:r.name,h:0};applyRemote(r.data,r.version);roUI();setCS('synced');if(r.role==='view')toast(L2('Opened in view-only mode.','Aberta só para leitura.'));cLists=null;renderCloud();api('GET','/trees').then(x=>{cLists=x;renderCloud()}).catch(()=>{})};
+    if(db.people.length&&!db.cloud)sure(L2('Open this tree on this device? The tree currently on this device will be replaced. A copy is kept so you can bring it back.','Abrir esta árvore neste dispositivo? A árvore que está agora neste dispositivo será substituída. Fica guardada uma cópia para a poder recuperar.'),go);else go()}
+  catch(e){cErr=emsg(e);renderCloud()}}
+async function acceptPending(){let code='';try{code=localStorage.getItem('ft.invite')||''}catch(e){}if(!code||!auth)return;
+  try{const r=await api('POST','/invites/accept',{code});try{localStorage.removeItem('ft.invite')}catch(e){}toast(L2('Invitation accepted. Open the tree from “Shared with me”.','Convite aceite. Abra a árvore em “Partilhadas comigo”.'));cLists=null}
+  catch(e){if(['invite','wrongemail'].includes(e.code))try{localStorage.removeItem('ft.invite')}catch(x){}cErr=emsg(e)}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-cl]');if(!b)return;const k=b.dataset.cl;
+  if(k==='mode'){cmode=cmode==='login'?'register':'login';cErr='';renderCloud()}
+  else if(k==='login'||k==='register')doAuth(k)
+  else if(k==='logout'){try{await api('POST','/logout')}catch(x){}auth=null;try{localStorage.removeItem(AK)}catch(x){}cLists=null;setCS();renderCloud()}
+  else if(k==='upload'){cErr='';try{const r=await api('POST','/trees',{name:cE('cl-t')||'Family tree',data:treeData()});db.cloud={id:r.id,version:r.version,role:'owner',name:cE('cl-t')||'Family tree',h:sigNow()};saveLocal();setCS('synced');roUI();cLists=await api('GET','/trees')}catch(x){cErr=emsg(x)}renderCloud()}
+  else if(k==='detach'){sure(L2('Stop syncing this device? The tree stays here and online, but changes will no longer be shared.','Parar a sincronização neste dispositivo? A árvore fica aqui e online, mas as alterações deixam de ser partilhadas.'),()=>{db.cloud=null;saveLocal();roUI();setCS();renderCloud()})}
+  else if(k.startsWith('open:'))openCloudTree(k.slice(5))
+  else if(k==='prev'){sure(L2('Replace the tree on this device with the one you had before?','Substituir a árvore deste dispositivo pela que tinha antes?'),()=>{try{const d=JSON.parse(localStorage.getItem('familytree.prev'));db.cloud=null;db.people=d.people;db.rels=d.rels;db.focus=d.focus;db.collapsed={};reindex();save();render();profile();roUI();setCS();$('#cl').close()}catch(x){say(L2('Could not restore.','Não foi possível recuperar.'))}})}
+  else if(k==='share')openShare()});
+$('#cb').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'&&!auth)doAuth(cmode)});
+
+/* ---- sharing ---- */
+const appUrl=()=>/^https?:/.test(location.protocol)?location.origin+location.pathname:apiBase()+'/';
+async function openShare(){if(!db.cloud||db.cloud.role!=='owner')return;$('#shh').textContent=L2('Share “','Partilhar “')+db.cloud.name+'”';shareData=null;renderShare();if(!$('#sh').open)$('#sh').showModal();
+  try{shareData=await api('GET','/trees/'+db.cloud.id+'/shares')}catch(e){cErr=emsg(e)}renderShare()}
+function linkRow(url,msg){return `<div class="cl-link"><input readonly value="${esc(url)}" onfocus="this.select()"><button class="btn sm" data-sh="copy:${esc(url)}">${L2('Copy','Copiar')}</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg+' '+url)}">WhatsApp</a></div>`}
+function renderShare(){const el=$('#sb');if(!shareData){el.innerHTML=`<p class="cl-note">${L2('Loading…','A carregar…')}</p>`;return}
+  const nm=db.cloud.name;let h=`<h4>${L2('Invite a relative to edit or view','Convidar um familiar para editar ou ver')}</h4><p class="cl-note">${L2('They need an account with the email you enter. After you invite them, send them the invitation link (it works only for that email).','Precisam de uma conta com o email que escrever. Depois de convidar, envie-lhes o link do convite (só funciona para esse email).')}</p>
+  <label>Email</label><input id="sh-e" type="email"><label>${L2('Permission','Permissão')}</label><select id="sh-r"><option value="edit">${L2('Can edit','Pode editar')}</option><option value="view">${L2('View only','Só leitura')}</option></select><div class="cl-err">${esc(cErr)}</div><div class="acts"><button class="btn p" data-sh="invite">${L2('Invite','Convidar')}</button></div>`;
+  if(shareData.shares.length){h+=`<h4>${L2('People with access','Pessoas com acesso')}</h4>`+shareData.shares.map(x=>`<div class="cl-row"><span>${esc(x.email)} <small>${x.role==='edit'?L2('can edit','pode editar'):L2('view only','só leitura')} · ${x.accepted?L2('joined','entrou'):L2('invited','convidado')}</small></span><button class="btn sm" data-sh="rm:${x.id}">${L2('Remove','Remover')}</button></div>${x.code?linkRow(appUrl()+'?invite='+x.code,L2(`You are invited to the family tree “${nm}”. Open this link, then sign in with ${x.email}:`,`Foi convidado para a árvore “${nm}”. Abra este link e entre com ${x.email}:`)):''}`).join('')}
+  h+=`<h4>${L2('Link for viewing only (no account needed)','Link só para ver (sem conta)')}</h4>`+(shareData.viewToken?linkRow(appUrl()+'?view='+shareData.viewToken,L2(`Family tree “${nm}” (view only):`,`Árvore “${nm}” (só leitura):`))+`<button class="btn sm" data-sh="viewoff">${L2('Turn the link off','Desligar o link')}</button>`:`<button class="btn" data-sh="viewon">${L2('Create a viewing link','Criar um link só para ver')}</button>`);
+  el.innerHTML=h}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-sh]');if(!b)return;const k=b.dataset.sh,id=db.cloud&&db.cloud.id;if(!id)return;cErr='';
+  try{if(k==='invite'){shareData.shares=(await api('POST','/trees/'+id+'/shares',{email:cE('sh-e'),role:cE('sh-r')}),(await api('GET','/trees/'+id+'/shares')).shares)}
+    else if(k.startsWith('rm:')){await api('DELETE','/trees/'+id+'/shares/'+k.slice(3));shareData=await api('GET','/trees/'+id+'/shares')}
+    else if(k==='viewon'||k==='viewoff'){const r=await api('POST','/trees/'+id+'/viewlink',{enabled:k==='viewon'});shareData.viewToken=r.viewToken}
+    else if(k.startsWith('copy:')){const u=k.slice(5);try{await navigator.clipboard.writeText(u);toast(L2('Link copied.','Link copiado.'))}catch(x){const i=b.parentElement.querySelector('input');i.select();toast(L2('Select the link and copy it.','Selecione o link e copie-o.'))}}}
+  catch(x){cErr=emsg(x)}renderShare()});
+
+/* ---- boot helpers: read-only view link, invite link ---- */
+async function bootCloud(){
+  const inv=QS.get('invite');if(inv){try{localStorage.setItem('ft.invite',inv)}catch(e){}try{history.replaceState(null,'',location.pathname)}catch(e){}
+    if(auth){await acceptPending();openCloud()}else{cmode='register';cErr=L2('Create an account or sign in with the email that was invited. Your invitation is saved.','Crie uma conta ou entre com o email que foi convidado. O convite fica guardado.');renderCloud();$('#cl').showModal();if($('#wd').open)$('#wd').close()}}
+  roUI();setCS('synced');if(db.cloud&&auth){pullCheck().then(()=>cloudDirty())}}
+async function loadView(){RO=true;document.body.classList.add('ro');db={people:[],rels:[],focus:null,up:2,down:2,collapsed:{},lang:db.lang};render();setCS();
+  try{const base=apiBase();const r=await fetch(base+'/api/view/'+encodeURIComponent(VT));if(!r.ok)throw 0;const j=await r.json();
+    db.people=j.data.people;db.rels=j.data.rels;db.focus=j.data.focus&&db.people.some(p=>p.id===j.data.focus)?j.data.focus:(db.people[0]&&db.people[0].id);reindex();render();document.title=j.name+' – Family Tree'}
+  catch(e){say(L2('This viewing link is not valid any more.','Este link de visualização já não é válido.'))}}
+
 reindex();if(db.focus&&!P(db.focus))db.focus=db.people[0]?db.people[0].id:null;
 document.documentElement.lang=lang;$('#lg').value=lang;if(lang==='pt'){document.title='Árvore Genealógica';applyLang(document.body)}
-render();
-if(!db.people.length&&!db.welcomed)openWelcome();
+if(VT)loadView();else{render();if(!db.people.length&&!db.welcomed&&!QS.get('invite'))openWelcome();bootCloud()}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

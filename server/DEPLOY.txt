@@ -1,0 +1,112 @@
+FAMILY TREE SERVER: accounts, cloud sync and sharing
+=====================================================
+ENGLISH
+-------
+What this is
+  A small web server (Node.js + PostgreSQL) that adds sign-in, online saving, syncing between phones and sharing with relatives to the Family Tree app. The same server also serves the app itself, so you get one web address that does everything.
+  The app still works without it. Nothing changes for people who do not sign in.
+
+What you need (all free to start)
+  1. A GitHub account and a repository containing this folder (the app's repository already has it in "server/").
+  2. A free PostgreSQL database at https://neon.com (no card needed; 1 GB free per project).
+  3. A free web service at https://render.com.
+
+Step 1 - the database (Neon)
+  a. Sign up at https://console.neon.tech/signup and create a project.
+  b. Copy the "connection string". It starts with postgresql:// and ends with ?sslmode=require. Keep it secret: it is the key to your data.
+
+Step 2 - the server (Render)
+  a. At https://render.com choose New > Web Service and connect your GitHub repository.
+  b. Root Directory: server
+     Runtime: Node
+     Build Command: npm install
+     Start Command: npm start
+     Instance type: Free
+  c. Under Environment add:
+       DATABASE_URL = (the Neon connection string)
+       ADMIN_KEY    = (a long random password you invent; only needed to reset a user's forgotten password)
+  d. Create the service. When it says "Live", open the address it shows (for example https://family-tree-xxxx.onrender.com). That is your app, with accounts.
+
+Good to know about the free plans
+  - Render's free web service goes to sleep after 15 minutes without visits; the next visit takes about a minute to wake it. Your data is safe because it lives in Neon, not on Render. A paid Render plan (about 7 USD a month) removes the sleep.
+  - Neon's free plan has 1 GB of storage per project. A family tree is tiny; photos are the biggest part (they are shrunk to about 200 pixels).
+  - Prices and limits can change. Check the providers' pages.
+
+Using it
+  - In the app: Menu > Account & cloud. Create an account, then "Save to the cloud".
+  - On another phone: open the same web address, sign in, and Open the tree. Changes sync automatically.
+  - Share: Menu > Account & cloud > Share. Enter your relative's email and choose "Can edit" or "View only", then send them the invitation link (there is a WhatsApp button). They must create an account with that same email address to accept. Or create a viewing-only link that needs no account.
+  - If two people change the tree at the same time, the app asks whether to merge, use the online version, or keep yours.
+  - If the app is hosted somewhere else (for example GitHub Pages), open Menu > Account & cloud > Server settings and enter the server's address.
+
+Forgotten password
+  The server cannot send emails. To reset a password, the person running the server can run (replace the values):
+    curl -X POST https://YOUR-ADDRESS/api/admin/reset-password -H "Content-Type: application/json" -H "X-Admin-Key: YOUR_ADMIN_KEY" -d '{"email":"user@example.com","newPassword":"a-new-password-123"}'
+  Then give the user the new password.
+
+What is NOT included
+  - Email sending and email verification (so invitations are sent by you, as links).
+  - Payment (the 500 MZN per tree with M-Pesa). The database already has a "paid" column ready for it.
+  - Automatic backups of the database. Neon keeps recent history on its plans; also use the app's "Save backup file" now and then.
+
+Run it on your own computer (optional)
+  Install Node.js 18+ and PostgreSQL. Then:
+    npm install
+    DATABASE_URL=postgres://USER:PASSWORD@localhost:5432/DBNAME npm start
+  and open http://localhost:3000
+
+-----------------------------------------------------
+PORTUGUÊS
+-----------------------------------------------------
+O que é
+  Um pequeno servidor web (Node.js + PostgreSQL) que acrescenta ao aplicativo Árvore Genealógica: entrar com conta, guardar online, sincronizar entre telemóveis e partilhar com familiares. O mesmo servidor também serve o aplicativo, por isso fica com um único endereço que faz tudo.
+  O aplicativo continua a funcionar sem ele. Nada muda para quem não entra com conta.
+
+O que precisa (tudo grátis para começar)
+  1. Uma conta no GitHub e um repositório com esta pasta (o repositório do aplicativo já a tem em "server/").
+  2. Uma base de dados PostgreSQL grátis em https://neon.com (sem cartão; 1 GB grátis por projeto).
+  3. Um serviço web grátis em https://render.com.
+
+Passo 1 - a base de dados (Neon)
+  a. Registe-se em https://console.neon.tech/signup e crie um projeto.
+  b. Copie a "connection string". Começa por postgresql:// e termina em ?sslmode=require. Mantenha-a secreta: é a chave dos seus dados.
+
+Passo 2 - o servidor (Render)
+  a. Em https://render.com escolha New > Web Service e ligue o seu repositório do GitHub.
+  b. Root Directory: server
+     Runtime: Node
+     Build Command: npm install
+     Start Command: npm start
+     Instance type: Free
+  c. Em Environment acrescente:
+       DATABASE_URL = (a connection string do Neon)
+       ADMIN_KEY    = (uma palavra-passe longa e aleatória que inventar; só serve para repor a palavra-passe esquecida de um utilizador)
+  d. Crie o serviço. Quando aparecer "Live", abra o endereço indicado (por exemplo https://family-tree-xxxx.onrender.com). Esse é o seu aplicativo, com contas.
+
+Bom saber sobre os planos grátis
+  - O serviço grátis do Render adormece após 15 minutos sem visitas; a visita seguinte demora cerca de um minuto a acordá-lo. Os dados estão seguros porque ficam no Neon, não no Render. Um plano pago do Render (cerca de 7 USD por mês) elimina o adormecer.
+  - O plano grátis do Neon tem 1 GB por projeto. Uma árvore genealógica é pequena; as fotografias são a maior parte (são reduzidas para cerca de 200 pixéis).
+  - Preços e limites podem mudar. Consulte as páginas dos fornecedores.
+
+Como usar
+  - No aplicativo: Menu > Conta e nuvem. Crie uma conta e depois "Guardar na nuvem".
+  - Noutro telemóvel: abra o mesmo endereço, entre e abra a árvore. As alterações sincronizam automaticamente.
+  - Partilhar: Menu > Conta e nuvem > Partilhar. Escreva o email do familiar e escolha "Pode editar" ou "Só leitura", e envie-lhe o link do convite (há um botão WhatsApp). O familiar tem de criar uma conta com esse mesmo email para aceitar. Ou crie um link só para ver, que não precisa de conta.
+  - Se duas pessoas alterarem a árvore ao mesmo tempo, o aplicativo pergunta se quer juntar, usar a versão online ou manter a sua.
+  - Se o aplicativo estiver alojado noutro sítio (por exemplo GitHub Pages), abra Menu > Conta e nuvem > Definições do servidor e escreva o endereço do servidor.
+
+Palavra-passe esquecida
+  O servidor não envia emails. Para repor uma palavra-passe, quem gere o servidor pode executar (troque os valores):
+    curl -X POST https://O-SEU-ENDERECO/api/admin/reset-password -H "Content-Type: application/json" -H "X-Admin-Key: A_SUA_ADMIN_KEY" -d '{"email":"utilizador@exemplo.com","newPassword":"uma-palavra-passe-nova-123"}'
+  Depois dê a nova palavra-passe ao utilizador.
+
+O que NÃO está incluído
+  - Envio e verificação de emails (por isso os convites são enviados por si, como links).
+  - Pagamento (os 500 MZN por árvore com M-Pesa). A base de dados já tem uma coluna "paid" preparada para isso.
+  - Cópias de segurança automáticas da base de dados. O Neon guarda histórico recente nos seus planos; use também "Guardar ficheiro de cópia" no aplicativo de vez em quando.
+
+Correr no seu computador (opcional)
+  Instale Node.js 18+ e PostgreSQL. Depois:
+    npm install
+    DATABASE_URL=postgres://UTILIZADOR:SENHA@localhost:5432/NOMEBD npm start
+  e abra http://localhost:3000
