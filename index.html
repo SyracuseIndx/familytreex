@@ -29,8 +29,8 @@ input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);b
 .bar{display:flex;gap:14px;padding:6px 12px;font-size:.82rem;color:var(--mut);border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center}
 .bar button{width:26px;height:26px;border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer}
 main{display:flex;flex:1;min-height:0}
-#canvas{flex:1;overflow:auto;position:relative;touch-action:pan-x pan-y}
-#zw{margin:0 auto}#tree{position:relative;width:max-content;padding:24px 20px 80px;transform-origin:0 0}
+#canvas{flex:1;overflow:auto;position:relative;touch-action:pan-x pan-y;display:flex}
+#zw{margin:auto;flex:none}#empty:not([hidden]){margin:auto}#tree{position:relative;width:max-content;padding:24px 20px 80px;transform-origin:0 0}
 #lines{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 #lines path{fill:none;stroke:var(--mut);stroke-width:1.6}
 #lines .dash{stroke-dasharray:6 4}#lines .dot{stroke-dasharray:2 4;stroke-linecap:round}
@@ -388,8 +388,12 @@ function render(){
   if(!L){t.innerHTML='';return}
   const lab=l=>l===0?'Same generation':l<0?`${-l} generation${-l>1?'s':''} up`:`${l} generation${l>1?'s':''} down`;
   const PX=place(L);t.innerHTML='<svg id="lines"></svg>'+L.ls.map(l=>`<div class="gen"><small>${lab(l)}</small><div class="row" style="width:${PX.w}px">${L.rows[l].map(i=>card(i,PX.x[i])).join('')}</div></div>`).join('');
-  requestAnimationFrame(lines);
+  requestAnimationFrame(()=>{lines();if(ctrFor!==db.focus){ctrFor=db.focus;centerFocus()}});
 }
+let ctrFor=null;
+function centerFocus(id){const e=$(`#tree [data-id="${id||db.focus}"]`),c=$('#canvas');if(!e||!c)return;
+  const a=e.getBoundingClientRect(),b=c.getBoundingClientRect();
+  c.scrollLeft+=a.left+a.width/2-(b.left+b.width/2);c.scrollTop+=a.top+a.height/2-(b.top+b.height/2);drawMini()}
 function lines(){
   const t=$('#tree'),s=$('#lines');if(!s)return;const els={};t.querySelectorAll('[data-id]').forEach(e=>els[e.dataset.id]=e);
   s.setAttribute('width',t.scrollWidth);s.setAttribute('height',t.scrollHeight);
@@ -401,11 +405,11 @@ function lines(){
     else{const [l,rt]=a.x<b.x?[a,b]:[b,a];h+=`<path class="couple ${c}" d="M${l.x+l.w} ${l.y+l.h/2}L${rt.x} ${rt.y+rt.h/2}"/>`}});
   s.innerHTML=h;applyZ();
 }
-function setFocus(i){db.focus=i;sel=i;save();render();profile();const e=$(`#tree [data-id="${i}"]`);if(e)e.scrollIntoView({inline:'center',block:'center'})}
+function setFocus(i){db.focus=i;sel=i;save();render();profile();ctrFor=i;centerFocus(i)}
 
 function profile(){
-  const p=P(sel),el=$('#panel');if(!p){el.classList.remove('open');el.innerHTML='';return}
-  el.classList.add('open');const rl=db.focus&&sel!==db.focus?label(db.focus,sel):'';
+  const p=P(sel),el=$('#panel'),was=el.classList.contains('open');if(!p){el.classList.remove('open');el.innerHTML='';if(was)requestAnimationFrame(()=>centerFocus());return}
+  el.classList.add('open');if(!was)requestAnimationFrame(()=>centerFocus());const rl=db.focus&&sel!==db.focus?label(db.focus,sel):'';
   const li=(r,o,l)=>`<li><a data-go="${o}">${esc(P(o).fullName)}</a><em>${l}</em><button class="x" data-ed="${r.id}" title="Edit this link">✎</button><button class="x" data-rd="${r.id}" title="Remove this link">×</button></li>`;
   const ps=parents(sel),sibs=[...new Set(ps.flatMap(r=>children(r.personAId).map(x=>x.personBId)))].filter(x=>x!==sel);
   const sec=(h,l)=>l.length?`<h4>${h}</h4><ul>${l.join('')}</ul>`:'';
@@ -477,7 +481,7 @@ document.addEventListener('click',e=>{
   const tg=t.closest('[data-tg]');
   if(tg){const i=tg.dataset.tg;db.collapsed[i]=!db.collapsed[i];save();return render()}
   const zb=t.closest('[data-z]');
-  if(zb){const n=+zb.dataset.z;if(n===0)setZ(Math.min(1,($('#canvas').clientWidth-8)/$('#tree').offsetWidth));else setZ(z*(n>0?1.2:1/1.2));return}
+  if(zb){const n=+zb.dataset.z;if(n===0)setZ(Math.min(1,($('#canvas').clientWidth-8)/$('#tree').offsetWidth));else setZ(z*(n>0?1.2:1/1.2));centerFocus();return}
   const c=t.closest('.card');
   if(c)return setFocus(c.dataset.id);
   const g=t.closest('[data-go]');if(g){$('#res').hidden=true;$('#q').value='';const dg=t.closest('dialog');if(dg)dg.close();return setFocus(g.dataset.go)}
@@ -583,7 +587,7 @@ cv.addEventListener('wheel',e=>{if(e.ctrlKey){e.preventDefault();setZ(z*(e.delta
 cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0&&!e.target.closest('.card'))dr={x:e.clientX,y:e.clientY,l:cv.scrollLeft,t:cv.scrollTop}});
 addEventListener('pointermove',e=>{if(dr){cv.scrollLeft=dr.l-(e.clientX-dr.x);cv.scrollTop=dr.t-(e.clientY-dr.y)}});
 addEventListener('pointerup',()=>dr=null);
-addEventListener('resize',()=>requestAnimationFrame(lines));
+addEventListener('resize',()=>requestAnimationFrame(()=>{lines();centerFocus()}));
 
 /* ===== v3: friendliness ===== */
 let FS=null,CP={},MS=1,gIdx=0,editEv=null,zSave=null,dateOK=false;
