@@ -14,7 +14,14 @@ Using it:
 2. Tap a person's card to open their profile, then "Add relative" to add parents, children, siblings, spouses, partners and extended relatives. The card shows how each person is related to the selected one (including cousin degrees).
 3. Ancestors / Descendants (+/-) show more or fewer generations. Zoom and Fit change the size.
 4. Search finds people by name. The language menu switches English / Português.
-5. BACKUP: your data is saved only in this browser. Use "Backup" often to save a file, and "Restore" to load it again. Keep the file safe.
+5. BACKUP: your data is saved only in this browser. Use Menu > "Backup & restore" often to save a file, and "Restore" to load it again. Keep the file safe.
+6. First time you open the app, choose English or Português in the welcome window. You can change it later in Menu > Language. Choose "See an example family" to explore.
+7. Search ignores accents (Jose finds José). Press Enter to open the first result.
+8. "Show" menu: everyone, living only, deceased only, blood relatives, or one parent's line. "Home" returns to your own card. The small map (bottom right, large trees) shows where you are; tap it to jump.
+9. The app warns you about possible duplicates and impossible dates (for example a child born before a parent).
+10. Print: Menu > Print tree or save as PDF, or "Print" in a profile.
+11. GEDCOM: Menu > Export GEDCOM file creates a file other family-tree programs can open (photos not included). Import GEDCOM file adds people from such a file without removing yours.
+12. On a phone there is a bottom bar with Home, + Person and Menu.
 
 PORTUGUÊS
 ---------
@@ -29,4 +36,11 @@ Como usar:
 2. Toque no cartão de uma pessoa para abrir o perfil e depois em "Adicionar familiar" para acrescentar pais, filhos, irmãos, cônjuges, companheiros e outros familiares. O cartão mostra o parentesco com a pessoa selecionada (incluindo graus de primos).
 3. Antepassados / Descendentes (+/-) mostram mais ou menos gerações. Zoom e Ajustar mudam o tamanho.
 4. A pesquisa encontra pessoas pelo nome. O menu de idioma alterna English / Português.
-5. CÓPIA DE SEGURANÇA: os dados ficam guardados só neste navegador. Use "Backup" com frequência para guardar um ficheiro e "Restaurar" para o carregar. Guarde o ficheiro num local seguro.
+5. CÓPIA DE SEGURANÇA: os dados ficam guardados só neste navegador. Use Menu > "Cópia de segurança e restauro" com frequência para guardar um ficheiro e "Restaurar" para o carregar. Guarde o ficheiro num local seguro.
+6. Na primeira vez que abrir o aplicativo, escolha English ou Português na janela de boas-vindas. Pode mudar depois em Menu > Idioma. Escolha "Ver uma família de exemplo" para explorar.
+7. A pesquisa ignora acentos (Jose encontra José). Prima Enter para abrir o primeiro resultado.
+8. Menu "Mostrar": todos, só vivos, só falecidos, parentes consanguíneos ou a linha de um dos pais. "Início" volta ao seu cartão. O mapa pequeno (em baixo à direita, em árvores grandes) mostra onde está; toque nele para saltar.
+9. O aplicativo avisa sobre possíveis duplicados e datas impossíveis (por exemplo, um filho nascido antes de um dos pais).
+10. Imprimir: Menu > Imprimir árvore ou guardar em PDF, ou "Imprimir" num perfil.
+11. GEDCOM: Menu > Exportar ficheiro GEDCOM cria um ficheiro que outros programas de árvore genealógica abrem (sem fotografias). Importar ficheiro GEDCOM acrescenta pessoas de um ficheiro desses sem apagar as suas.
+12. No telemóvel há uma barra em baixo com Início, + Pessoa e Menu.

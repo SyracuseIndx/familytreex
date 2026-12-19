@@ -58,20 +58,48 @@ dialog h3{margin:0 0 6px}label{display:block;margin:10px 0 3px;font-size:.8rem;c
 @media(max-width:700px){#panel{position:fixed;left:0;right:0;bottom:0;width:auto;max-height:62%;border:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -6px 24px #0003;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30}}
 .card .tg{margin-top:4px;font-size:.72rem;color:var(--acc);border:1px solid var(--line);border-radius:10px;padding:0 8px}.bar .fit{width:auto;padding:0 8px}#res{overflow:auto;max-height:50vh}
 .card .rl{color:var(--acc);font-size:.7rem}
+
+.mlist{display:flex;flex-direction:column;gap:8px;margin-top:10px}.mlist .btn{text-align:left;display:flex;gap:10px;align-items:center}.mlist label.btn{margin:0;color:var(--ink);font-size:inherit}
+.hl h3{margin:0 0 6px}.hl h4{margin:14px 0 2px;font-size:.95rem}.hl p{margin:0;font-size:.88rem}.hl ol{margin:8px 0;padding-left:20px;line-height:1.7}
+.dlg{max-width:520px;width:calc(100% - 28px)}.lgrow{display:flex;gap:8px;align-items:center;margin:0 0 10px}.lgrow b{font-size:.8rem;color:var(--mut);flex:1}
+#mm{position:absolute;right:12px;bottom:12px;width:140px;height:100px;border:1px solid var(--line);border-radius:8px;box-shadow:0 2px 10px #0002;z-index:15;cursor:pointer;touch-action:none}
+#panel.open~#mm{right:352px}
+#ts{position:fixed;left:50%;transform:translateX(-50%);width:max-content;bottom:20px;background:#222;color:#fff;padding:8px 14px;border-radius:10px;display:flex;gap:10px;align-items:center;z-index:60;font-size:.88rem;max-width:92vw}
+.bar .wide{width:auto;padding:0 10px}.bar select{width:auto;padding:3px 8px;font-size:.82rem}.bar span{white-space:nowrap}
+#bnav{display:none}#pp{display:none}
+@media(max-width:700px){
+ .de{display:none!important}
+ header{padding:8px 10px}header h1{font-size:.95rem}
+ #bnav{display:flex;position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));gap:6px;z-index:25}
+ #bnav button{flex:1;min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:.78rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+ main{padding-bottom:66px}
+ #mm{bottom:78px;right:8px;width:112px;height:80px}#ts{bottom:84px}
+ .bar{flex-wrap:nowrap;overflow-x:auto;gap:12px;white-space:nowrap;padding:4px 10px}.bar>*{flex:none}
+ #panel.open~#mm{display:none}
+}
+@media(pointer:coarse){.btn{min-height:42px}.bar button{width:36px;height:36px}.bar .wide,.bar .fit{height:36px}.x{min-width:36px;min-height:36px}.bar select{min-height:36px}}
+@page{margin:10mm}
+@media print{
+ html:root:not([data-theme="zz"]){--bg:#fff;--card:#fff;--ink:#000;--mut:#555;--line:#bbb;--acc:#1f6b4a;--accbg:#fff}
+ header,.bar,#mm,#bnav,#empty,.tg,dialog,#ts,#panel{display:none!important}
+ body{display:block;height:auto}main{display:block;padding:0}#canvas{overflow:visible}
+ body.pp-on main{display:none!important}body.pp-on #pp{display:block}
+ #pp h1{margin:0 0 4px}#pp h3{margin:16px 0 4px;border-bottom:1px solid #999}#pp img.ph{width:110px;height:110px;object-fit:cover;border-radius:8px;float:right}
+ #pp table{border-collapse:collapse}#pp th{text-align:left;padding:2px 14px 2px 0;color:#555;font-weight:600}
+}
 </style>
 </head>
 <body>
 <header>
   <h1>🌳 Family Tree</h1>
   <div class="sr"><input id="q" placeholder="Search people…" autocomplete="off"><div id="res" hidden></div></div>
-  <button class="btn p" data-act="newp">+ Person</button>
-  <button class="btn" data-act="backup">Backup</button>
-  <select id="lg" style="width:auto" aria-label="Language"><option value="en">English</option><option value="pt">Português</option></select>
+  <button class="btn p de" data-act="newp">+ Person</button>
+  <button class="btn de" data-act="menu">☰ Menu</button>
 </header>
 <div class="bar">
   <span>Ancestors <button data-step="up:-1">−</button> <b id="nu">2</b> <button data-step="up:1">+</button></span>
   <span>Descendants <button data-step="down:-1">−</button> <b id="nd">2</b> <button data-step="down:1">+</button></span>
-  <span>Zoom <button data-z="-1">−</button> <button class="fit" data-z="0">Fit</button> <button data-z="1">+</button></span><span id="note" style="color:#c0392b"></span>
+  <span>Zoom <button data-z="-1">−</button> <button class="fit" data-z="0">Fit</button> <button data-z="1">+</button></span><span>Show <select id="flt"></select></span><button class="wide" data-act="home" title="Home">⌂ Home</button><span id="note" style="color:#c0392b"></span>
 </div>
 <main>
   <div id="canvas">
@@ -79,7 +107,11 @@ dialog h3{margin:0 0 6px}label{display:block;margin:10px 0 3px;font-size:.8rem;c
     <div id="zw"><div id="tree"></div></div>
   </div>
   <aside id="panel"></aside>
+<canvas id="mm" width="280" height="200" hidden></canvas>
 </main>
+<nav id="bnav"><button data-act="home"><span>🏠</span>Home</button><button data-act="newp"><span>➕</span>+ Person</button><button data-act="menu"><span>☰</span>Menu</button></nav>
+<div id="pp"></div>
+<div id="ts" hidden><span id="tm"></span><button id="tu" class="btn" hidden></button></div>
 
 <dialog id="pd"><form id="pf">
   <h3 id="pt">Person</h3>
@@ -124,6 +156,16 @@ dialog h3{margin:0 0 6px}label{display:block;margin:10px 0 3px;font-size:.8rem;c
 </dialog>
 
 <dialog id="cd"><h3>How are they related?</h3><p id="cn" style="margin:0;color:var(--mut);font-size:.85rem"></p><label>Compare with</label><select id="cp"></select><div id="cr" style="margin-top:12px;line-height:1.5"></div><div class="acts"><button class="btn" data-act="cancel">Close</button></div></dialog>
+<dialog id="md"><h3>Menu</h3><div class="mlist">
+<button class="btn" data-act="backup"><span>💾</span> Backup &amp; restore</button>
+<button class="btn" data-act="print"><span>🖨️</span> Print tree or save as PDF</button>
+<button class="btn" data-act="gedout"><span>⬇️</span> Export GEDCOM file</button>
+<label class="btn"><span>⬆️</span> Import GEDCOM file<input type="file" id="gi" accept=".ged,.gedcom,.txt,text/plain" hidden></label>
+<button class="btn" data-act="help"><span>❓</span> Help and tutorial</button>
+<div><label>Language</label><select id="lg" aria-label="Language"><option value="en">English</option><option value="pt">Português</option></select></div>
+</div><div class="acts"><button class="btn" data-act="cancel">Close</button></div></dialog>
+<dialog id="wd" class="dlg"><div id="wb" class="hl"></div></dialog>
+<dialog id="hd" class="dlg"><h3>Help and tutorial</h3><div id="hb" class="hl"></div><div class="acts"><button class="btn p" data-act="welcome">Show the quick start</button><button class="btn" data-act="cancel">Close</button></div></dialog>
 <dialog id="ad"><p id="am" style="margin:0 0 4px"></p><div class="acts"><button class="btn p" id="ay">Yes</button><button class="btn" id="an">OK</button></div></dialog>
 <script>
 const $=s=>document.querySelector(s),K='familytree.v1';
@@ -238,10 +280,10 @@ function fillThrough(){const k=$('#rk').value,w=$('#rtw');if(!k.startsWith('sc:'
   const ids=SC[k.slice(3)].c(sel);w.hidden=false;
   $('#rt').innerHTML=ids.length?ids.map(i=>{const l=label(sel,i);return `<option value="${i}">${esc(P(i).fullName)}${l?' ('+esc(l)+')':''}</option>`}).join(''):'<option value="">None yet. Add that relative first.</option>'}
 function layout(){
-  const f=db.focus;if(!f||!P(f))return null;
+  const f=db.focus;if(!f||!P(f))return null;prepFilter();
   const lv={[f]:0},q=[f],MAX=300;let cnt=1;
   while(q.length){const c=q.shift(),l=lv[c];
-    const go=(o,n)=>{if(lv[o]===undefined&&n>=-db.up&&n<=db.down&&cnt<MAX){lv[o]=n;cnt++;q.push(o)}};
+    const go=(o,n)=>{if(lv[o]===undefined&&n>=-db.up&&n<=db.down&&cnt<MAX&&passes(o)){lv[o]=n;cnt++;q.push(o)}};
     parents(c).forEach(r=>go(r.personAId,l-1));if(!db.collapsed[c])children(c).forEach(r=>go(r.personBId,l+1));partners(c).forEach(r=>go(other(r,c),l));}
   const rows={};Object.keys(lv).forEach(i=>(rows[lv[i]]=rows[lv[i]]||[]).push(i));
   const ls=Object.keys(rows).map(Number).sort((a,b)=>a-b),ord={};
@@ -255,7 +297,7 @@ function layout(){
 const card=i=>{const p=P(i),k=children(i).length,c=db.collapsed[i];return `<button class="card${i===db.focus?' on':''}" data-id="${i}">${av(p)}<b>${esc(p.fullName)}</b><span>${esc(years(p))}</span>${db.focus&&i!==db.focus?`<span class="rl">${esc(label(db.focus,i))}</span>`:''}${k?`<span class="tg" role="button" data-tg="${i}">${c?'▸ '+desc(i).size:'▾'}</span>`:''}</button>`};
 function render(){
   reindex();const t=$('#tree'),L=layout();$('#note').textContent=L&&L.capped?'Showing 300 people. Collapse branches or reduce generations.':'';
-  $('#empty').hidden=db.people.length>0;$('#nu').textContent=db.up;$('#nd').textContent=db.down;
+  $('#empty').hidden=db.people.length>0;fillFilter();$('#nu').textContent=db.up;$('#nd').textContent=db.down;
   if(!L){t.innerHTML='';return}
   const lab=l=>l===0?'Same generation':l<0?`${-l} generation${-l>1?'s':''} up`:`${l} generation${l>1?'s':''} down`;
   t.innerHTML='<svg id="lines"></svg>'+L.ls.map(l=>`<div class="gen"><small>${lab(l)}</small><div class="row">${L.rows[l].map(card).join('')}</div></div>`).join('');
@@ -265,7 +307,7 @@ function lines(){
   const t=$('#tree'),s=$('#lines');if(!s)return;const els={};t.querySelectorAll('[data-id]').forEach(e=>els[e.dataset.id]=e);
   s.setAttribute('width',t.scrollWidth);s.setAttribute('height',t.scrollHeight);
   const R=i=>{const e=els[i];if(!e)return null;let x=0,y=0,n=e;while(n&&n!==t){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent}return{x,y,w:e.offsetWidth,h:e.offsetHeight}};
-  let h='';
+  let h='';CP={};Object.keys(els).forEach(id=>{CP[id]=R(id)});
   db.rels.forEach(r=>{const a=R(r.personAId),b=R(r.personBId);if(!a||!b)return;
     const c=r.type==='partner'?'dot':(r.type==='adoptive'||r.type==='step')?'dash':'';
     if(PAR.includes(r.type)){const x1=a.x+a.w/2,y1=a.y+a.h,x2=b.x+b.w/2,y2=b.y,m=(y1+y2)/2;h+=`<path class="${c}" d="M${x1} ${y1}C${x1} ${m} ${x2} ${m} ${x2} ${y2}"/>`}
@@ -286,11 +328,11 @@ function profile(){
   ${p.bio?`<p style="white-space:pre-wrap;font-size:.9rem">${esc(p.bio)}</p>`:''}
   ${sec('Parents',ps.map(r=>li(r,r.personAId,r.type)))}${sec('Partners',partners(sel).map(r=>li(r,other(r,sel),r.type+(r.ended?' (former)':''))))}${sec('Children',children(sel).map(r=>li(r,r.personBId,r.type)))}
   ${sibs.length?`<h4>Siblings</h4><ul>${sibs.map(o=>`<li><a data-go="${o}">${esc(P(o).fullName)}</a></li>`).join('')}</ul>`:''}
-  <div class="acts"><button class="btn p" data-act="addrel">+ Add relative</button><button class="btn" data-act="compare">How related?</button><button class="btn" data-act="edit">Edit</button><button class="btn d" data-act="del">Delete</button></div>`;
+  <div class="acts"><button class="btn p" data-act="addrel">+ Add relative</button><button class="btn" data-act="compare">How related?</button><button class="btn" data-act="edit">Edit</button><button class="btn" data-act="printp">Print</button><button class="btn d" data-act="del">Delete</button></div>`;
 }
 
 function openPerson(id){
-  editId=id;photoTmp=null;const p=id?P(id):{};
+  editId=id;photoTmp=null;dateOK=false;dupOK=false;const p=id?P(id):{};
   $('#pt').textContent=id?'Edit person':'New person';
   $('#f-name').value=p.fullName||'';$('#f-gender').value=p.gender||'unknown';$('#f-birth').value=p.birthDate||'';$('#f-death').value=p.deathDate||'';
   $('#f-bp').value=p.birthPlace||'';$('#f-loc').value=p.currentLocation||'';$('#f-bio').value=p.bio||'';$('#f-photo').value='';$('#f-rmph').checked=false;
@@ -302,6 +344,8 @@ $('#pf').onsubmit=e=>{
   e.preventDefault();
   const d={fullName:$('#f-name').value.trim(),gender:$('#f-gender').value,birthDate:$('#f-birth').value.trim(),deathDate:$('#f-death').value.trim(),birthPlace:$('#f-bp').value.trim(),currentLocation:$('#f-loc').value.trim(),bio:$('#f-bio').value.trim()};
   if(!d.fullName)return;
+  if(editId&&!dateOK){const p0=P(editId),b4=dateIssues(editId,{fullName:p0.fullName,birthDate:p0.birthDate,deathDate:p0.deathDate}),af=dateIssues(editId,d);const nw=af.filter(x=>!b4.includes(x));if(nw.length){sure(nw.join('\n')+'\n\n'+L2('Save anyway?','Guardar mesmo assim?'),()=>{dateOK=true;$('#pf').requestSubmit()});return}}
+  if(!editId&&!dupOK){const k=norm(d.fullName),by=yr(d.birthDate),du=db.people.find(p=>norm(p.fullName)===k&&(!by||!yr(p.birthDate)||yr(p.birthDate)===by));if(du){sure(L2(`There is already a person called ${du.fullName}${yr(du.birthDate)?' ('+yr(du.birthDate)+')':''}. Add another one anyway?`,`Já existe uma pessoa chamada ${du.fullName}${yr(du.birthDate)?' ('+yr(du.birthDate)+')':''}. Adicionar outra mesmo assim?`),()=>{dupOK=true;$('#pf').requestSubmit()});return}}
   let nid=editId;
   if(editId){const p=P(editId);Object.assign(p,d);if($('#f-rmph').checked)p.photoUrl='';if(photoTmp)p.photoUrl=photoTmp}
   else{nid=uid();db.people.push({id:nid,photoUrl:photoTmp||'',...d})}
@@ -329,7 +373,9 @@ function doRestore(text){let d;try{d=JSON.parse(String(text).trim());if(!Array.i
 $('#rf2').onchange=async e=>{const f=e.target.files[0];if(!f)return;let t='';try{t=await f.text()}catch(x){}e.target.value='';$('#bt').value=t;doRestore(t)};
 
 document.addEventListener('click',e=>{
-  const t=e.target,tg=t.closest('[data-tg]');
+  const t=e.target;document.body.classList.remove('pp-on');
+  const wl=t.closest('[data-wl]');if(wl){setLang(wl.dataset.wl);openWelcome();return}
+  const tg=t.closest('[data-tg]');
   if(tg){const i=tg.dataset.tg;db.collapsed[i]=!db.collapsed[i];save();return render()}
   const zb=t.closest('[data-z]');
   if(zb){const n=+zb.dataset.z;if(n===0)setZ(Math.min(1,($('#canvas').clientWidth-8)/$('#tree').offsetWidth));else setZ(z*(n>0?1.2:1/1.2));return}
@@ -341,6 +387,7 @@ document.addEventListener('click',e=>{
   const st=t.closest('[data-step]');
   if(st){const [k,n]=st.dataset.step.split(':');db[k]=Math.max(0,Math.min(6,db[k]+Number(n)));save();return render()}
   const a=t.closest('[data-act]');if(!a){if(!t.closest('.sr'))$('#res').hidden=true;return}
+  const dg0=a.closest('dialog');if(dg0&&dg0.id==='md')dg0.close();
   switch(a.dataset.act){
     case'newp':pending=null;openPerson(null);break;
     case'edit':openPerson(sel);break;
@@ -353,15 +400,25 @@ document.addEventListener('click',e=>{
     case'copy':$('#bt').select();try{navigator.clipboard.writeText($('#bt').value)}catch(x){document.execCommand('copy')}break;
     case'restore':doRestore($('#bt').value);break;
     case'savefile':saveFile();break;
+    case'menu':$('#md').showModal();break;
+    case'help':openHelp();break;
+    case'home':{const h=db.home&&P(db.home)?db.home:(db.people[0]&&db.people[0].id);if(h)setFocus(h);break}
+    case'print':printTree();break;
+    case'printp':printProfile();break;
+    case'gedout':saveText('family-tree.ged',toGedcom());break;
+    case'welcome':$('#hd').close();openWelcome();break;
+    case'wstart':$('#wd').close();pending=null;openPerson(null);break;
+    case'wexample':$('#wd').close();loadExample();break;
   }
 });
 $('#q').oninput=e=>{
-  const v=e.target.value.trim().toLowerCase(),r=$('#res');
-  const m=v?db.people.filter(p=>(p.fullName+' '+(p.birthPlace||'')+' '+(p.currentLocation||'')).toLowerCase().includes(v)).slice(0,12):[];
-  r.hidden=!v;r.innerHTML=m.length?m.map(p=>`<a data-go="${p.id}">${esc(p.fullName)} <small style="color:var(--mut)">${esc([years(p),p.birthPlace||p.currentLocation].filter(Boolean).join(' · '))}</small></a>`).join(''):'<a>No matches</a>';
+  const toks=norm(e.target.value).split(/\s+/).filter(Boolean),r=$('#res');
+  const m=toks.length?db.people.filter(p=>{const h=norm(p.fullName+' '+(p.birthPlace||'')+' '+(p.currentLocation||'')+' '+yr(p.birthDate));return toks.every(t=>h.includes(t))}).slice(0,12):[];
+  r.hidden=!toks.length;r.innerHTML=m.length?m.map(p=>`<a data-go="${p.id}">${esc(p.fullName)} <small style="color:var(--mut)">${esc([years(p),p.birthPlace||p.currentLocation].filter(Boolean).join(' · '))}</small></a>`).join(''):`<a>${L2('No matches','Sem resultados')}</a>`;
 };
 const PT={"🌳 Family Tree": "🌳 Árvore Genealógica", "+ Person": "+ Pessoa", "Backup": "Cópia", "Ancestors": "Antepassados", "Descendants": "Descendentes", "Fit": "Ajustar", "Start your tree": "Comece a sua árvore", "Add the first person (for example, yourself), then use “Add relative” on their profile.": "Adicione a primeira pessoa (por exemplo, você) e depois use “Adicionar familiar” no perfil dela.", "+ Add first person": "+ Adicionar primeira pessoa", "Person": "Pessoa", "New person": "Nova pessoa", "Edit person": "Editar pessoa", "Full name *": "Nome completo *", "Gender": "Género", "Unknown": "Desconhecido", "Female": "Feminino", "Male": "Masculino", "Other": "Outro", "Date of birth": "Data de nascimento", "Date of death (optional)": "Data de falecimento (opcional)", "Birthplace": "Local de nascimento", "Current location": "Localização atual", "Profile photo": "Fotografia de perfil", "Remove current photo": "Remover fotografia atual", "Biography / notes": "Biografia / notas", "Save": "Guardar", "Cancel": "Cancelar", "Search people…": "Pesquisar pessoas…", "1950 or 1950-03-14": "1950 ou 1950-03-14", "Add relative": "Adicionar familiar", "This person’s…": "Adicionar como…", "Who?": "Quem?", "Continue": "Continuar", "Through which relative?": "Através de que familiar?", "＋ New person": "＋ Nova pessoa", "None yet. Add that relative first.": "Ainda nenhum. Adicione primeiro esse familiar.", "Direct": "Direto", "Sibling": "Irmãos", "Extended": "Família alargada", "Ancestral / descendant": "Ascendentes / descendentes", "Marital": "Conjugal", "In-law": "Afinidade (sogros, cunhados)", "Step": "Padrasto / enteado", "Adoptive": "Adoção", "Foster": "Acolhimento", "Reproductive": "Reprodução", "Guardianship": "Tutela", "Parent (biological)": "Pai/Mãe (biológico)", "Child (biological)": "Filho(a) (biológico)", "Grandparent": "Avô/Avó", "Grandchild": "Neto(a)", "Sibling (shares their parents)": "Irmão(ã) (partilha os pais)", "Aunt / uncle": "Tio / Tia", "Niece / nephew": "Sobrinho(a)", "Cousin (any degree)": "Primo(a) (qualquer grau)", "Great-grandparent": "Bisavô/Bisavó", "Great-grandchild": "Bisneto(a)", "Spouse": "Cônjuge", "Partner": "Companheiro(a)", "Former spouse": "Ex-cônjuge", "Former partner": "Ex-companheiro(a)", "Parent-in-law": "Sogro(a)", "Child-in-law": "Genro / Nora", "Sibling-in-law": "Cunhado(a)", "Step-parent (direct link)": "Padrasto/Madrasta (ligação direta)", "Step-child (direct link)": "Enteado(a) (ligação direta)", "Step-parent (parent's spouse)": "Padrasto/Madrasta (cônjuge do pai/mãe)", "Step-child (spouse's child)": "Enteado(a) (filho(a) do cônjuge)", "Step-sibling": "Irmão(ã) por afinidade", "Adoptive parent": "Pai/Mãe adotivo(a)", "Adopted child": "Filho(a) adotivo(a)", "Foster parent": "Pai/Mãe de acolhimento", "Foster child": "Filho(a) de acolhimento", "Donor": "Doador(a)", "Birth parent": "Progenitor(a) biológico(a)", "Gestational parent": "Progenitor(a) gestacional", "Surrogate": "Gestante de substituição", "Intended parent": "Pai/Mãe de intenção", "Guardian": "Tutor(a)", "Ward": "Tutelado(a)", "Your tree is saved in this browser only. Save a backup file to keep it safe, and use “Restore from file” to load it again. The text box is an alternative: copy it, or paste a backup into it and press Restore.": "A sua árvore fica guardada apenas neste navegador. Guarde um ficheiro de cópia de segurança para a proteger e use “Restaurar de um ficheiro” para a carregar de novo. A caixa de texto é uma alternativa: copie-a, ou cole lá uma cópia e carregue em Restaurar.", "Save backup file": "Guardar ficheiro de cópia", "Restore from file": "Restaurar de um ficheiro", "Copy": "Copiar", "Restore pasted text": "Restaurar texto colado", "Close": "Fechar", "How are they related?": "Qual é o parentesco?", "Compare with": "Comparar com", "How related?": "Que parentesco?", "Yes": "Sim", "Cancel ": "Cancelar", "Parents": "Pais", "Partners": "Parceiros", "Children": "Filhos", "Siblings": "Irmãos", "Born": "Nascimento", "Died": "Falecimento", "Lives in": "Reside em", "male": "masculino", "female": "feminino", "other": "outro", "+ Add relative": "+ Adicionar familiar", "Edit": "Editar", "Delete": "Eliminar", "Remove this link": "Remover esta ligação", "biological": "biológico", "adoptive": "adotivo", "step": "por afinidade", "foster": "acolhimento", "guardian": "tutor", "birth": "progenitor biológico", "gestational": "gestacional", "donor": "doador", "surrogate": "gestante de substituição", "intended": "de intenção", "spouse": "cônjuge", "partner": "companheiro(a)", "Same generation": "Mesma geração", "No matches": "Sem resultados", "Add more people to compare.": "Adicione mais pessoas para comparar.", "Could not save: browser storage is full or blocked.": "Não foi possível guardar: o armazenamento do navegador está cheio ou bloqueado.", "A person cannot be related to themselves.": "Uma pessoa não pode ser familiar de si própria.", "That relationship already exists.": "Essa relação já existe.", "That would make someone their own ancestor.": "Isso faria com que alguém fosse antepassado de si próprio.", "Add a parent to this person first; siblings share parents.": "Adicione primeiro um pai ou mãe a esta pessoa; os irmãos partilham os pais.", "Choose the relative to connect through.": "Escolha o familiar através do qual ligar.", "Add the connecting relative first (for example a parent), then try again.": "Adicione primeiro o familiar de ligação (por exemplo, um pai ou mãe) e tente de novo.", "That is not a valid backup. Choose the backup file again, or paste all of the text from the first { to the last }.": "Isto não é uma cópia de segurança válida. Escolha o ficheiro de novo, ou cole todo o texto, do primeiro { ao último }.", "Remove this relationship? Both people stay in the tree.": "Remover esta relação? As duas pessoas permanecem na árvore.", "No family connection found. They share no ancestor, and there is no marriage or step link between them.": "Nenhuma ligação familiar encontrada. Não partilham antepassados e não há casamento nem ligação por afinidade entre eles.", "Showing 300 people. Collapse branches or reduce generations.": "A mostrar 300 pessoas. Feche ramos ou reduza as gerações."};
 const PR=[[/^Delete (.+) and all their links\? Other people stay\.$/,m=>`Eliminar ${m[1]} e todas as suas ligações? As outras pessoas permanecem.`],[/^Replace your current tree with this backup \((\d+) people\)\?$/,m=>`Substituir a árvore atual por esta cópia (${m[1]} pessoas)?`],[/^Starting from (.+)$/,m=>`A partir de ${m[1]}`],[/^(\d+) generations? up$/,m=>`${m[1]} geraç${m[1]>1?'ões':'ão'} acima`],[/^(\d+) generations? down$/,m=>`${m[1]} geraç${m[1]>1?'ões':'ão'} abaixo`],[/^(.+) \(former\)$/,m=>`${T(m[1])} (ex)`]];
+Object.assign(PT,{"☰ Menu":"☰ Menu","Menu":"Menu","Home":"Início","⌂ Home":"⌂ Início","Show":"Mostrar","Print":"Imprimir","Backup & restore":"Cópia de segurança e restauro","Print tree or save as PDF":"Imprimir árvore ou guardar em PDF","Export GEDCOM file":"Exportar ficheiro GEDCOM","Import GEDCOM file":"Importar ficheiro GEDCOM","Help and tutorial":"Ajuda e tutorial","Language":"Idioma","Close":"Fechar","Show the quick start":"Mostrar o início rápido"});
 function T(s){if(PT[s])return PT[s];for(const [r,f] of PR){const m=s.match(r);if(m)return f(m)}return s}
 function tnode(n){
   if(n.nodeType===3){if(n.__en===undefined)n.__en=n.nodeValue;const t=n.__en.trim();if(t)n.nodeValue=lang==='pt'?n.__en.replace(t,()=>T(t)):n.__en}
@@ -371,7 +428,7 @@ function tnode(n){
 }
 function applyLang(r){tnode(r)}
 new MutationObserver(ms=>{if(lang==='pt')ms.forEach(m=>m.addedNodes.forEach(tnode))}).observe(document.body,{childList:true,subtree:true});
-$('#lg').onchange=e=>{lang=e.target.value;db.lang=lang;save();document.documentElement.lang=lang;document.title=lang==='pt'?'Árvore Genealógica':'Family Tree';applyLang(document.body);render();profile()};
+$('#lg').onchange=e=>setLang(e.target.value);
 let onYes=null;
 function say(m){$('#am').textContent=m;$('#ay').hidden=true;$('#an').textContent='OK';onYes=null;$('#ad').showModal()}
 function sure(m,f){$('#am').textContent=m;$('#ay').hidden=false;$('#an').textContent='Cancel';onYes=f;$('#ad').showModal()}
@@ -399,7 +456,7 @@ function showCompare(){
 }
 $('#cp').onchange=showCompare;
 let z=1,pd=0,dr=null;const cv=$('#canvas');
-function applyZ(){const t=$('#tree'),w=$('#zw');t.style.transform=`scale(${z})`;w.style.width=t.offsetWidth*z+'px';w.style.height=t.offsetHeight*z+'px'}
+function applyZ(){const t=$('#tree'),w=$('#zw');t.style.transform=`scale(${z})`;w.style.width=t.offsetWidth*z+'px';w.style.height=t.offsetHeight*z+'px';drawMini()}
 function setZ(v){z=Math.max(.2,Math.min(1.6,v));applyZ()}
 cv.addEventListener('touchmove',e=>{if(e.touches.length===2){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pd)setZ(z*d/pd);pd=d}},{passive:true});
 cv.addEventListener('touchend',()=>pd=0);
@@ -408,9 +465,142 @@ cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===0&&
 addEventListener('pointermove',e=>{if(dr){cv.scrollLeft=dr.l-(e.clientX-dr.x);cv.scrollTop=dr.t-(e.clientY-dr.y)}});
 addEventListener('pointerup',()=>dr=null);
 addEventListener('resize',()=>requestAnimationFrame(lines));
+const norm=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function pdate(s){s=String(s||'').trim();let m;
+  if(m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/))return{y:+m[1],m:+m[2],d:+m[3]};
+  if(m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/))return{y:+m[3],m:+m[2],d:+m[1]};
+  return null}
+let FS=null,CP={},MS=1,gIdx=0,editEv=null,zSave=null,dateOK=false;
+function prepFilter(){FS=null;const f=db.filter||'all',foc=db.focus;if(!foc||!P(foc))return;
+  if(f==='blood'){const A=Object.keys(anc(foc));FS=new Set();db.people.forEach(p=>{const B=anc(p.id);if(A.some(k=>k in B))FS.add(p.id)})}
+  else if(f.startsWith('side:')){const sd=f.slice(5);if(!P(sd))return;const set=new Set(Object.keys(anc(sd)));desc(sd).forEach(x=>set.add(x));set.add(sd);[...set].forEach(x=>partners(x).forEach(r=>set.add(other(r,x))));set.add(foc);partners(foc).forEach(r=>set.add(other(r,foc)));FS=set}}
+const passes=i=>{if(i===db.focus)return true;const f=db.filter||'all';if(f==='living')return !P(i).deathDate;if(f==='deceased')return !!P(i).deathDate;return !FS||FS.has(i)};
+function fillFilter(){const s=$('#flt');if(!s)return;let cur=db.filter||'all';
+  let h=`<option value="all">${L2('Everyone','Todos')}</option><option value="living">${L2('Living only','Só vivos')}</option><option value="deceased">${L2('Deceased only','Só falecidos')}</option><option value="blood">${L2('Blood relatives','Parentes consanguíneos')}</option>`;
+  uq(parents(db.focus||'').map(r=>r.personAId)).forEach(i=>{h+=`<option value="side:${i}">${L2('Line of ','Linha de ')}${esc(P(i).fullName)}</option>`});
+  if(s.dataset.h!==h){s.innerHTML=h;s.dataset.h=h}
+  if(![...s.options].some(o=>o.value===cur)){cur='all';db.filter='all'}s.value=cur}
+function dateIssues(id,d){const by=+yr(d.birthDate),dy=+yr(d.deathDate),o=[],n=d.fullName,pt=lang==='pt';if(!by&&!dy)return o;
+  parents(id).forEach(r=>{if(!LIN.includes(r.type))return;const p=P(r.personAId),y=+yr(p.birthDate),pd2=+yr(p.deathDate);if(!by)return;
+    if(y&&by<y)o.push(pt?`${n} nasceria antes do pai/mãe ${p.fullName} (${y}).`:`${n} would be born before parent ${p.fullName} (${y}).`);
+    else if(y&&by-y<12)o.push(pt?`${p.fullName} teria só ${by-y} anos quando ${n} nasceu.`:`${p.fullName} would be only ${by-y} when ${n} was born.`);
+    if(pd2&&by>pd2+1)o.push(pt?`${n} nasceria mais de um ano depois da morte de ${p.fullName}.`:`${n} would be born more than a year after ${p.fullName} died.`)});
+  children(id).forEach(r=>{if(!LIN.includes(r.type))return;const c=P(r.personBId),y=+yr(c.birthDate);if(!y)return;
+    if(by&&y<by)o.push(pt?`${c.fullName} (${y}) nasceria antes de ${n}.`:`Child ${c.fullName} (${y}) would be born before ${n}.`);
+    else if(by&&y-by<12)o.push(pt?`${n} teria só ${y-by} anos quando ${c.fullName} nasceu.`:`${n} would be only ${y-by} when ${c.fullName} was born.`);
+    if(dy&&y>dy+1)o.push(pt?`${c.fullName} (${y}) nasceria mais de um ano depois da morte de ${n}.`:`Child ${c.fullName} (${y}) would be born more than a year after ${n} died.`)});
+  return o}
+function printProfile(){const p=P(sel);if(!p)return;const f=(k,v)=>v?`<tr><th>${k}</th><td>${esc(v)}</td></tr>`:'';
+  const sec=(t,ids)=>ids.length?`<h3>${t}</h3><ul>${ids.map(i=>`<li>${esc(P(i).fullName)} <small>${esc(label(sel,i))}</small></li>`).join('')}</ul>`:'';
+  const sibs=sib(sel),ev=(p.events||[]).slice().sort((a,b)=>(+yr(a.date)||9999)-(+yr(b.date)||9999));
+  $('#pp').innerHTML=`${p.photoUrl?`<img class="ph" src="${esc(p.photoUrl)}" alt="">`:''}<h1>${esc(p.fullName)}</h1><div>${esc(years(p))}</div><table>${f(L2('Born','Nascimento'),p.birthDate)}${f(L2('Died','Falecimento'),p.deathDate)}${f(L2('Birthplace','Local de nascimento'),p.birthPlace)}${f(L2('Lives in','Reside em'),p.currentLocation)}</table>${p.bio?`<p style="white-space:pre-wrap">${esc(p.bio)}</p>`:''}${sec(L2('Parents','Pais'),par(sel))}${sec(L2('Partners','Parceiros'),spo(sel))}${sec(L2('Children','Filhos'),chi(sel))}${sec(L2('Siblings','Irmãos'),sibs)}${ev.length?`<h3>${L2('Life events','Acontecimentos de vida')}</h3><ul>${ev.map(e=>`<li><b>${esc(e.title)}</b> ${esc([e.date,e.place].filter(Boolean).join(' · '))}${e.note?' — '+esc(e.note):''}</li>`).join('')}</ul>`:''}${(p.gallery||[]).length?`<h3>${L2('Photos','Fotografias')}</h3><div class="gp">${p.gallery.map(x=>`<img src="${esc(x)}" alt="">`).join('')}</div>`:''}<p style="margin-top:24px;color:#777;font-size:.8rem">Family Tree · ${esc(new Date().toLocaleDateString(lang==='pt'?'pt-PT':'en-GB'))}</p>`;
+  document.body.classList.add('pp-on');setTimeout(()=>{try{window.print()}catch(x){document.body.classList.remove('pp-on');say(L2('Printing is not available here. Open the app in your browser and try again.','A impressão não está disponível aqui. Abra a aplicação no navegador e tente de novo.'))}},60)}
+function printTree(){if(!db.focus){say(L2('Add a person first.','Adicione primeiro uma pessoa.'));return}zSave=z;setZ(Math.min(1,700/$('#tree').offsetWidth));
+  setTimeout(()=>{try{window.print()}catch(x){setZ(zSave);zSave=null;say(L2('Printing is not available here. Open the app in your browser and try again.','A impressão não está disponível aqui. Abra a aplicação no navegador e tente de novo.'))}},120)}
+function drawMini(){const c=$('#mm'),t=$('#tree');if(!c||!t)return;
+  const tw=t.offsetWidth*z,th=t.offsetHeight*z,vw=cv.clientWidth,vh=cv.clientHeight;
+  if(!db.focus||!Object.keys(CP).length||(tw<vw*1.2&&th<vh*1.2)){c.hidden=true;return}c.hidden=false;
+  const W=c.width,H=c.height,cw=Math.max(tw,vw),ch=Math.max(th,vh);MS=Math.min(W/cw,H/ch);const ox=Math.max(0,(vw-tw)/2),g=c.getContext('2d'),cs=getComputedStyle(document.documentElement);
+  g.clearRect(0,0,W,H);g.fillStyle=cs.getPropertyValue('--card').trim()||'#fff';g.fillRect(0,0,W,H);
+  g.fillStyle=cs.getPropertyValue('--mut').trim()||'#888';
+  for(const id in CP){const r=CP[id];if(r)g.fillRect((ox+r.x*z)*MS,r.y*z*MS,Math.max(3,r.w*z*MS),Math.max(3,r.h*z*MS))}
+  const f=CP[db.focus];if(f){g.fillStyle=cs.getPropertyValue('--acc').trim()||'#2f7d5b';g.fillRect((ox+f.x*z)*MS,f.y*z*MS,Math.max(4,f.w*z*MS),Math.max(4,f.h*z*MS))}
+  g.strokeStyle=cs.getPropertyValue('--acc').trim()||'#2f7d5b';g.lineWidth=3;g.strokeRect(cv.scrollLeft*MS+1.5,cv.scrollTop*MS+1.5,Math.max(6,Math.min(vw,cw)*MS-3),Math.max(6,Math.min(vh,ch)*MS-3))}
+function mmGo(e){const c=$('#mm'),r=c.getBoundingClientRect(),k=c.width/r.width;cv.scrollLeft=(e.clientX-r.left)*k/MS-cv.clientWidth/2;cv.scrollTop=(e.clientY-r.top)*k/MS-cv.clientHeight/2}
+function gedDate(s){s=String(s||'').trim();if(!s)return '';const MO=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],x=pdate(s);
+  if(x&&x.m>=1&&x.m<=12)return `${x.d} ${MO[x.m-1]} ${x.y}`;let m=s.match(/^(\d{4})-(\d{2})$/);if(m&&+m[2]>=1&&+m[2]<=12)return `${MO[+m[2]-1]} ${m[1]}`;
+  if(/^\d{4}$/.test(s))return s;m=s.match(/^(?:c\.?|ca\.?|about)\s*(\d{4})$/i);if(m)return 'ABT '+m[1];return `(${s.replace(/[()]/g,'')})`}
+function gtext(level,tag,text){const out=[];String(text||'').replace(/\r/g,'').split('\n').forEach((par2,i)=>{let rest=par2,first=true;do{const c=rest.slice(0,200);rest=rest.slice(200);if(i===0&&first)out.push(`${level} ${tag}${c?' '+c:''}`);else out.push(`${level+1} ${first?'CONT':'CONC'}${c?' '+c:''}`);first=false}while(rest.length)});return out}
+function toGedcom(){reindex();
+  const L=['0 HEAD','1 SOUR FamilyTree','2 NAME Family Tree app','1 GEDC','2 VERS 5.5.1','2 FORM LINEAGE-LINKED','1 CHAR UTF-8','1 SUBM @SUBM@'],X={};db.people.forEach((p,i)=>X[p.id]='@I'+(i+1)+'@');
+  const fams={},fl=[],getFam=ids=>{ids=[...new Set(ids)].sort().slice(0,2);const k=ids.join('|');if(fams[k])return fams[k];const ps=ids.map(P);let h=null,w=null;
+    if(ps.length===1){if(ps[0].gender==='female')w=ps[0];else h=ps[0]}else{h=ps.find(p=>p.gender==='male')||ps[0];w=ps.find(p=>p!==h&&p.gender==='female')||ps.find(p=>p!==h)}
+    return fams[k]=(fl.push({id:'@F'+(fl.length+1)+'@',h,w,ch:[],marr:false,div:false}),fl[fl.length-1])};
+  db.rels.forEach(r=>{if(COUP.includes(r.type)){const f=getFam([r.personAId,r.personBId]);if(r.type==='spouse')f.marr=true;if(r.ended)f.div=true}});
+  const cls={biological:'birth',birth:'birth',gestational:'birth',adoptive:'adopted',foster:'foster'};
+  db.people.forEach(c=>{['birth','adopted','foster'].forEach(k=>{const ids=parents(c.id).filter(r=>cls[r.type]===k).map(r=>r.personAId);if(ids.length)getFam(ids).ch.push({id:c.id,pedi:k})})});
+  const clean=v=>String(v||'').replace(/[\r\n]+/g,' ');
+  db.people.forEach(p=>{const w=clean(p.fullName).trim().split(/\s+/),nm=w.length<2?(w[0]||'')+' //':w.slice(0,-1).join(' ')+' /'+w[w.length-1]+'/';
+    L.push(`0 ${X[p.id]} INDI`,`1 NAME ${nm}`,`1 SEX ${p.gender==='male'?'M':p.gender==='female'?'F':'U'}`);
+    if(p.birthDate||p.birthPlace){L.push('1 BIRT');if(p.birthDate)L.push('2 DATE '+gedDate(p.birthDate));if(p.birthPlace)L.push('2 PLAC '+clean(p.birthPlace))}
+    if(p.deathDate)L.push('1 DEAT','2 DATE '+gedDate(p.deathDate));
+    if(p.currentLocation)L.push('1 RESI','2 PLAC '+clean(p.currentLocation));
+    if(p.bio)gtext(1,'NOTE',p.bio).forEach(x=>L.push(x));
+    (p.events||[]).forEach(e=>{L.push('1 EVEN','2 TYPE '+clean(e.title||'Event'));if(e.date)L.push('2 DATE '+gedDate(e.date));if(e.place)L.push('2 PLAC '+clean(e.place));if(e.note)gtext(2,'NOTE',e.note).forEach(x=>L.push(x))});
+    fl.forEach(f=>{const c=f.ch.find(x=>x.id===p.id);if(c)L.push('1 FAMC '+f.id,'2 PEDI '+c.pedi)});
+    fl.forEach(f=>{if((f.h&&f.h.id===p.id)||(f.w&&f.w.id===p.id))L.push('1 FAMS '+f.id)})});
+  fl.forEach(f=>{L.push(`0 ${f.id} FAM`);if(f.h)L.push('1 HUSB '+X[f.h.id]);if(f.w)L.push('1 WIFE '+X[f.w.id]);f.ch.forEach(c=>L.push('1 CHIL '+X[c.id]));if(f.marr)L.push('1 MARR');if(f.div)L.push('1 DIV Y')});
+  L.push('0 @SUBM@ SUBM','1 NAME Family Tree user','0 TRLR');return L.join('\r\n')+'\r\n'}
+function parseGed(txt){const recs=[];let stack=[];
+  txt.replace(/^\uFEFF/,'').split(/\r?\n|\r/).forEach(raw=>{const m=raw.match(/^\s*(\d+)\s+(?:(@[^@]+@)\s+)?(\S+)(?:\s(.*))?$/);if(!m)return;const lv=+m[1],node={tag:m[3].toUpperCase(),xref:m[2]||null,val:m[4]||'',kids:[]};
+    if(lv===0){recs.push(node);stack=[node]}else{stack.length=lv;const par2=stack[lv-1];if(!par2)return;if(node.tag==='CONT')par2.val+='\n'+node.val;else if(node.tag==='CONC')par2.val+=node.val;else{par2.kids.push(node);stack[lv]=node}}});
+  return recs}
+function gedToData(txt){const recs=parseGed(txt),people=[],rels=[],byX={},MO=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const kid=(n,t)=>n.kids.find(k=>k.tag===t),val=(n,t)=>{const k=kid(n,t);return k?k.val.trim():''};
+  const dt=s=>{s=String(s||'').trim().toUpperCase();if(!s)return '';const m=s.match(/^(?:(ABT|CAL|EST)\s+)?(?:(\d{1,2})\s+)?(?:([A-Z]{3})\s+)?(\d{4})$/);if(!m)return s;const mo=m[3]?MO.indexOf(m[3]):-1;let o=m[4];if(mo>=0){o+='-'+String(mo+1).padStart(2,'0');if(m[2])o+='-'+String(m[2]).padStart(2,'0')}return (m[1]?'c. ':'')+o};
+  recs.filter(r=>r.tag==='INDI').forEach(r=>{const nn=kid(r,'NAME'),name=nn?nn.val.replace(/\//g,' ').replace(/\s+/g,' ').trim():'',bi=kid(r,'BIRT'),de=kid(r,'DEAT'),re=kid(r,'RESI'),sx=val(r,'SEX');
+    const p={id:uid(),fullName:name||'(no name)',gender:sx==='M'?'male':sx==='F'?'female':'unknown',birthDate:bi?dt(val(bi,'DATE')):'',deathDate:de?dt(val(de,'DATE')):'',birthPlace:bi?val(bi,'PLAC'):'',currentLocation:re?val(re,'PLAC'):'',photoUrl:'',bio:r.kids.filter(k=>k.tag==='NOTE').map(k=>k.val).join('\n')};
+    const ev=r.kids.filter(k=>k.tag==='EVEN').map(k=>({id:uid(),title:val(k,'TYPE')||k.val.trim()||'Event',date:dt(val(k,'DATE')),place:val(k,'PLAC'),note:val(k,'NOTE')}));if(ev.length)p.events=ev;
+    if(r.xref)byX[r.xref]=p;people.push(p)});
+  recs.filter(r=>r.tag==='FAM').forEach(f=>{const h=byX[val(f,'HUSB')],w=byX[val(f,'WIFE')];
+    if(h&&w)rels.push({id:uid(),personAId:h.id,personBId:w.id,type:'spouse',...(kid(f,'DIV')?{ended:true}:{})});
+    f.kids.filter(k=>k.tag==='CHIL').forEach(c=>{const x=c.val.trim(),ch=byX[x];if(!ch)return;let type='biological';const ir=recs.find(r=>r.xref===x);
+      if(ir){const fc=ir.kids.find(k=>k.tag==='FAMC'&&k.val.trim()===f.xref);if(fc){const pd2=val(fc,'PEDI').toLowerCase();if(pd2==='adopted')type='adoptive';else if(pd2==='foster')type='foster'}}
+      [h,w].filter(Boolean).forEach(pp=>rels.push({id:uid(),personAId:pp.id,personBId:ch.id,type}))})});
+  return{people,rels}}
+function mergeData(d){
+  if(!validBackup(d)){say(L2('That is not a valid file.','Este ficheiro não é válido.'));return}
+  const nk=s=>norm(s).replace(/\s+/g,' ').trim(),idx={};db.people.forEach(p=>(idx[nk(p.fullName)]=idx[nk(p.fullName)]||[]).push(p));
+  const map={},fresh=[],same=[];
+  d.people.forEach(p=>{let m=P(p.id)||null;if(!m)m=(idx[nk(p.fullName)]||[]).find(x=>!yr(x.birthDate)||!yr(p.birthDate)||yr(x.birthDate)===yr(p.birthDate))||null;
+    if(m){map[p.id]=m.id;same.push([m,p])}else{map[p.id]=p.id;fresh.push(p)}});
+  const has=(a,b,t)=>db.rels.some(x=>x.type===t&&((x.personAId===a&&x.personBId===b)||(COUP.includes(t)&&x.personAId===b&&x.personBId===a)));
+  const seen=new Set(),addR=[];
+  d.rels.forEach(r=>{const a=map[r.personAId],b=map[r.personBId];if(!a||!b||a===b||(!PAR.includes(r.type)&&!COUP.includes(r.type)))return;
+    const k=COUP.includes(r.type)?[r.type,...[a,b].sort()].join('|'):[r.type,a,b].join('|');if(seen.has(k)||has(a,b,r.type))return;seen.add(k);addR.push({...r,id:uid(),personAId:a,personBId:b})});
+  if(!fresh.length&&!addR.length){say(L2('Nothing new to add. Everyone in that file is already in your tree.','Nada de novo para juntar. Todas as pessoas desse ficheiro já estão na sua árvore.'));return}
+  const names=same.slice(0,6).map(([m])=>m.fullName).join(', ')+(same.length>6?'…':'');
+  sure(lang==='pt'?`Juntar à sua árvore: ${fresh.length} pessoas novas e ${addR.length} relações novas.${same.length?` ${same.length} pessoas já existem e não serão repetidas (${names}).`:''} Continuar?`:`Add to your tree: ${fresh.length} new people and ${addR.length} new relationships.${same.length?` ${same.length} people already exist and will not be repeated (${names}).`:''} Continue?`,()=>{
+    snap();fresh.forEach(p=>db.people.push({photoUrl:'',gender:'unknown',birthDate:'',deathDate:'',birthPlace:'',currentLocation:'',bio:'',...p}));reindex();
+    same.forEach(([m,p])=>{['birthDate','deathDate','birthPlace','currentLocation','bio','photoUrl'].forEach(k=>{if(!m[k]&&p[k])m[k]=p[k]});if((!m.gender||m.gender==='unknown')&&p.gender)m.gender=p.gender;
+      (p.events||[]).forEach(e=>{m.events=m.events||[];if(!m.events.some(x=>x.title===e.title&&x.date===e.date))m.events.push({...e,id:uid()})});
+      (p.gallery||[]).forEach(x=>{m.gallery=m.gallery||[];if(m.gallery.length<6&&!m.gallery.includes(x))m.gallery.push(x)})});
+    let skipped=0;addR.forEach(r=>{if(PAR.includes(r.type)&&desc(r.personBId).has(r.personAId)){skipped++;return}db.rels.push(r);reindex()});
+    if(!db.focus||!P(db.focus))db.focus=db.people[0]&&db.people[0].id;save();render();profile();
+    toast(L2(`Added ${fresh.length} people and ${addR.length-skipped} relationships.`,`Acrescentadas ${fresh.length} pessoas e ${addR.length-skipped} relações.`),true)})}
+async function saveText(name,text){let dl=null;try{dl=window.claude?await claude.use('downloads'):null}catch(x){}
+  if(!dl){const u=URL.createObjectURL(new Blob([text],{type:/\.json$/.test(name)?'application/json':'text/plain'})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}
+  try{await dl.save({filename:/\.ged$/.test(name)?name+'.txt':name,data:text});return true}catch(x){if(!x||x.code!=='declined')say(L2('Could not save the file ('+((x&&x.code)||'error')+'). Use Copy instead.','Não foi possível guardar o ficheiro ('+((x&&x.code)||'erro')+'). Use Copiar.'));return false}}
+function toast(m,u){const t=$('#ts');if(!t)return;$('#tm').textContent=m;$('#tu').hidden=!u;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true},u?7000:3200)}
+function validBackup(d){return d&&Array.isArray(d.people)&&Array.isArray(d.rels)&&d.people.every(p=>p&&p.id&&typeof p.fullName==='string')&&d.rels.every(r=>r&&r.personAId&&r.personBId&&r.type)}
+const HELP={en:[['1. Add yourself','Tap “+ Person”, type your name and tap Save. You are the first card in the tree.'],['2. Add relatives','Tap a card to open the profile, then “+ Add relative”. Choose parent, child, sibling, spouse, partner or a more distant relative, then pick “New person” or someone already in the tree so nobody appears twice.'],['3. See how people are related','Every card shows how that person is related to the person in the centre, including cousin degrees. “How related?” compares any two people.'],['4. Move around a big tree','Use Ancestors and Descendants (+/−), Zoom and Fit. The small map shows where you are. “Home” returns to your own card. The Show menu hides everyone except living people, deceased people, blood relatives or one parent’s line.'],['5. Search','Type part of a name, place or year. Accents do not matter, so “Jose” finds “José”.'],['6. Print and share','Menu › Print tree or save as PDF, or “Print” in a profile. “Export GEDCOM” makes a file that other family-tree programs can open (photos are not included).'],['7. Keep it safe','Your tree is saved only on this device. Menu › Backup & restore › Save backup file, and keep the file somewhere safe. “Import GEDCOM” adds people from a GEDCOM file without removing yours.']],
+pt:[['1. Adicione-se','Toque em “+ Pessoa”, escreva o seu nome e toque em Guardar. É o primeiro cartão da árvore.'],['2. Adicione familiares','Toque num cartão para abrir o perfil e depois em “+ Adicionar familiar”. Escolha pai/mãe, filho(a), irmão(ã), cônjuge, companheiro(a) ou um familiar mais distante, e depois “Nova pessoa” ou alguém que já está na árvore, para ninguém aparecer duas vezes.'],['3. Veja o parentesco','Cada cartão mostra o parentesco dessa pessoa com a pessoa ao centro, incluindo graus de primos. “Que parentesco?” compara duas pessoas quaisquer.'],['4. Percorra uma árvore grande','Use Antepassados e Descendentes (+/−), Zoom e Ajustar. O mapa pequeno mostra onde está. “Início” volta ao seu cartão. O menu Mostrar esconde todos exceto vivos, falecidos, parentes consanguíneos ou a linha de um dos pais.'],['5. Pesquisa','Escreva parte de um nome, local ou ano. Os acentos não importam: “Jose” encontra “José”.'],['6. Imprimir e partilhar','Menu › Imprimir árvore ou guardar em PDF, ou “Imprimir” num perfil. “Exportar GEDCOM” cria um ficheiro que outros programas de árvore genealógica abrem (sem fotografias).'],['7. Guarde em segurança','A árvore fica guardada só neste dispositivo. Menu › Cópia de segurança › Guardar ficheiro de cópia, e guarde o ficheiro num local seguro. “Importar GEDCOM” acrescenta pessoas de um ficheiro GEDCOM sem apagar as suas.']]};
+function openHelp(){$('#hb').innerHTML=HELP[lang==='pt'?'pt':'en'].map(([h,b])=>`<h4>${esc(h)}</h4><p>${esc(b)}</p>`).join('');$('#hd').showModal()}
+function setLang(l){lang=l;db.lang=l;save();document.documentElement.lang=l;document.title=l==='pt'?'Árvore Genealógica':'Family Tree';$('#lg').value=l;applyLang(document.body);render();profile()}
+function openWelcome(){db.welcomed=true;save();const pt=lang==='pt';
+  $('#wb').innerHTML=`<div class="lgrow"><b>Language / Idioma</b><button class="btn${pt?'':' p'}" data-wl="en">English</button><button class="btn${pt?' p':''}" data-wl="pt">Português</button></div>`+(pt?`<h3>Bem-vindo! Construa a sua árvore em 3 passos</h3><ol><li>Toque em <b>+ Pessoa</b> e adicione-se a si.</li><li>Toque no seu cartão e depois em <b>+ Adicionar familiar</b> para juntar pais, irmãos, cônjuge e filhos.</li><li>Cada cartão mostra o parentesco com a pessoa ao centro.</li></ol><p style="font-size:.85rem;color:var(--mut)">A árvore fica guardada apenas neste dispositivo. Use Menu, depois Cópia de segurança, para guardar uma cópia segura.</p><div class="acts"><button class="btn p" data-act="wstart">Começar</button><button class="btn" data-act="wexample">Ver uma família de exemplo</button><button class="btn" data-act="cancel">Fechar</button></div>`:`<h3>Welcome! Build your family tree in 3 steps</h3><ol><li>Tap <b>+ Person</b> and add yourself.</li><li>Tap your card, then <b>+ Add relative</b> to add parents, brothers and sisters, a spouse and children.</li><li>Every card shows how that person is related to the person in the centre.</li></ol><p style="font-size:.85rem;color:var(--mut)">Your tree is saved on this device only. Use Menu, then Backup, to keep a safe copy.</p><div class="acts"><button class="btn p" data-act="wstart">Start</button><button class="btn" data-act="wexample">See an example family</button><button class="btn" data-act="cancel">Close</button></div>`);
+  if(!$('#wd').open)$('#wd').showModal()}
+function loadExample(){const note=L2('Example person. Delete when you start your own tree.','Pessoa de exemplo. Elimine ao começar a sua árvore.');
+  const mk=(n,g,b,d)=>{const p={id:uid(),ex:true,photoUrl:'',fullName:n,gender:g,birthDate:b||'',deathDate:d||'',birthPlace:'',currentLocation:'',bio:note};db.people.push(p);return p.id};
+  const R2=(a,b,t)=>db.rels.push({id:uid(),personAId:a,personBId:b,type:t});
+  const gf=mk('Manuel Costa','male','1930','2010'),gm=mk('Rosa Costa','female','1934'),f=mk('António Costa','male','1960'),m=mk('Helena Santos','female','1963'),u=mk('Paulo Costa','male','1958'),me=mk('Carla Costa','female','1988'),br=mk('Pedro Costa','male','1991'),co=mk('Sara Costa','female','1985');
+  R2(gf,gm,'spouse');R2(gf,f,'biological');R2(gm,f,'biological');R2(gf,u,'biological');R2(gm,u,'biological');R2(f,m,'spouse');R2(f,me,'biological');R2(m,me,'biological');R2(f,br,'biological');R2(m,br,'biological');R2(u,co,'biological');
+  reindex();db.focus=me;sel=null;save();render();profile();toast(L2('Example family added. Delete those people any time.','Família de exemplo adicionada. Pode eliminar essas pessoas quando quiser.'))}
+const L2=(en,pt)=>lang==='pt'?pt:en,snap=()=>{};
+let dupOK=false,tt=0;
+addEventListener('afterprint',()=>{document.body.classList.remove('pp-on');if(zSave!=null){setZ(zSave);zSave=null}});
+$('#mm').addEventListener('pointerdown',e=>{e.preventDefault();try{$('#mm').setPointerCapture(e.pointerId)}catch(x){}mmGo(e)});
+$('#mm').addEventListener('pointermove',e=>{if(e.buttons)mmGo(e)});
+$('#flt').onchange=e=>{db.filter=e.target.value;save();render()};
+$('#gi').onchange=async e=>{const f=e.target.files[0];if(!f)return;let t='';try{t=await f.text()}catch(x){}e.target.value='';
+  if(!/^\s*0\s+HEAD/m.test(t.replace(/^\uFEFF/,''))){say(L2('That does not look like a GEDCOM file.','Isto não parece um ficheiro GEDCOM.'));return}
+  const d=gedToData(t);if(!d.people.length){say(L2('No people found in that file.','Nenhuma pessoa encontrada nesse ficheiro.'));return}mergeData(d)};
+$('#q').onkeydown=e=>{if(e.key==='Enter'){const a=$('#res a[data-go]');if(a)a.click()}};
+
 reindex();if(db.focus&&!P(db.focus))db.focus=db.people[0]?db.people[0].id:null;
 document.documentElement.lang=lang;$('#lg').value=lang;if(lang==='pt'){document.title='Árvore Genealógica';applyLang(document.body)}
 render();
+if(!db.people.length&&!db.welcomed)openWelcome();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
